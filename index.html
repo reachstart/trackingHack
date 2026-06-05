@@ -2,696 +2,475 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>// ZOOM-HACK // EYE v3.0 - TRACK & ZOOM</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REACH - Self Study Dashboard</title>
+    <!-- Google Fonts & FontAwesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
     <style>
+        :root {
+            --primary: #00ffcc;
+            --secondary: #ff007f;
+            --bg-dark: #0a0a12;
+            --panel-bg: rgba(20, 20, 35, 0.6);
+            --border-glow: rgba(0, 255, 204, 0.2);
+            --text-main: #e2e8f0;
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            user-select: none;
+            font-family: 'Rajdhani', sans-serif;
         }
 
         body {
-            background: radial-gradient(circle at 20% 30%, #0a0f0a, #010301);
+            background: radial-gradient(circle at center, #1a1a2e 0%, var(--bg-dark) 100%);
+            color: var(--text-main);
             min-height: 100vh;
-            font-family: 'Courier New', 'Fira Code', monospace;
-            overflow: hidden;
-            position: relative;
+            padding: 20px;
+            overflow-x: hidden;
         }
 
-        /* scanline & glitch overlay */
+        /* Ambient Glow Background */
         body::before {
-            content: "";
+            content: '';
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: repeating-linear-gradient(0deg, rgba(0, 255, 0, 0.03) 0px, rgba(0, 255, 0, 0.03) 2px, transparent 2px, transparent 6px);
-            pointer-events: none;
-            z-index: 25;
+            top: -10%;
+            left: -10%;
+            width: 50vw;
+            height: 50vh;
+            background: radial-gradient(circle, rgba(0, 255, 204, 0.15) 0%, transparent 70%);
+            z-index: -1;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -10%;
+            right: -10%;
+            width: 50vw;
+            height: 50vh;
+            background: radial-gradient(circle, rgba(ff, 0, 127, 0.1) 0%, transparent 70%);
+            z-index: -1;
         }
 
-        /* main container with overflow hidden for zoom effect */
-        .camera-container {
-            position: relative;
-            width: 100vw;
-            height: 100vh;
-            overflow: hidden;
-            background: black;
-        }
-
-        #video, #trackingCanvas {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%) scale(1);
-            transform-origin: center center;
-            object-fit: contain;
-            width: auto;
-            height: auto;
-            min-width: 100%;
-            min-height: 100%;
-            pointer-events: none;
-        }
-
-        #video {
-            filter: brightness(1.05) contrast(1.1) saturate(1.2) drop-shadow(0 0 6px rgba(0, 255, 0, 0.25));
-            z-index: 1;
-        }
-
-        #trackingCanvas {
-            z-index: 10;
-        }
-
-        /* HUD PANEL (modern hacker style) */
-        .hud-panel {
-            position: absolute;
-            bottom: 20px;
-            left: 20px;
-            right: 20px;
-            background: rgba(0, 8, 0, 0.8);
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: var(--panel-bg);
+            border-radius: 16px;
             backdrop-filter: blur(12px);
-            border: 1px solid #0f0;
-            box-shadow: 0 0 18px rgba(0, 255, 0, 0.35), inset 0 0 6px rgba(0, 255, 0, 0.3);
-            border-radius: 12px;
-            padding: 12px 18px;
-            z-index: 30;
+            border: 1px solid var(--border-glow);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            letter-spacing: 4px;
+            color: #fff;
+            text-shadow: 0 0 10px var(--primary), 0 0 20px var(--primary);
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            color: #8a99ad;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* Glassmorphism Panel Template */
+        .panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .panel:hover {
+            border-color: var(--border-glow);
+            box-shadow: 0 8px 32px 0 rgba(0, 255, 204, 0.1);
+        }
+
+        .panel-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem;
+            margin-bottom: 20px;
             display: flex;
-            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 10px;
+        }
+
+        .panel-title i {
+            color: var(--primary);
+        }
+
+        /* --- TASK MANAGER COMPONENT --- */
+        .task-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .task-input-group input {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 12px 15px;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1.1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .task-input-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(0, 255, 204, 0.2);
+        }
+
+        .btn-add {
+            background: linear-gradient(45deg, var(--primary), #00b3ff);
+            border: none;
+            color: #000;
+            padding: 0 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            transition: 0.3s;
+        }
+
+        .btn-add:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        .task-list {
+            list-style: none;
+            max-height: 350px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .task-list::-webkit-scrollbar {
+            width: 5px;
+        }
+        .task-list::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        .task-item {
+            display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 12px;
-            font-size: 13px;
-            letter-spacing: 0.5px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--secondary);
+            transition: 0.3s;
+            animation: fadeIn 0.4s ease forwards;
         }
 
-        .stats {
+        .task-item.completed {
+            border-left-color: var(--primary);
+            opacity: 0.6;
+        }
+
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: #8a99ad;
+        }
+
+        .task-actions {
             display: flex;
-            flex-wrap: wrap;
-            gap: 18px;
-            color: #0f0;
-            text-shadow: 0 0 3px #0f0;
+            gap: 10px;
         }
 
-        .stat {
-            background: #000000aa;
-            padding: 4px 12px;
-            border-left: 3px solid #0f0;
-        }
-
-        .stat-label {
-            font-size: 9px;
-            opacity: 0.7;
-            text-transform: uppercase;
-        }
-
-        .stat-value {
-            font-weight: bold;
-            font-size: 18px;
-            font-family: monospace;
-        }
-
-        .target-list {
-            background: #000000aa;
-            padding: 5px 14px;
-            border: 1px dashed #0f0;
-            max-width: 340px;
-            overflow-x: auto;
-            white-space: nowrap;
-            font-size: 12px;
-            color: #0f0;
-            font-weight: bold;
-        }
-
-        /* zoom & camera controls - hacker style */
-        .control-bar {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            background: rgba(0, 0, 0, 0.75);
-            backdrop-filter: blur(10px);
-            border: 1px solid #0f0;
-            border-radius: 40px;
-            padding: 8px 16px;
-            display: flex;
-            gap: 18px;
-            z-index: 30;
-            align-items: center;
-            font-family: monospace;
-            box-shadow: 0 0 12px rgba(0,255,0,0.3);
-        }
-
-        .ctrl-btn {
-            background: #000;
-            border: 1px solid #0f0;
-            color: #0f0;
-            padding: 6px 14px;
-            border-radius: 30px;
-            font-family: monospace;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s;
-            font-size: 13px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .ctrl-btn:hover {
-            background: #0f0;
-            color: black;
-            box-shadow: 0 0 12px #0f0;
-            text-shadow: none;
-        }
-
-        .zoom-slider-container {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: #00000099;
-            padding: 4px 12px;
-            border-radius: 40px;
-            border-left: 2px solid #0f0;
-        }
-
-        .zoom-slider-container label {
-            color: #0f0;
-            font-size: 12px;
-            font-weight: bold;
-        }
-
-        input[type="range"] {
-            width: 160px;
-            height: 4px;
-            -webkit-appearance: none;
-            background: #1a3a1a;
-            border-radius: 4px;
-            outline: none;
-        }
-
-        input[type="range"]:focus {
-            outline: none;
-        }
-
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            width: 16px;
-            height: 16px;
-            background: #0f0;
-            border-radius: 50%;
-            cursor: pointer;
-            box-shadow: 0 0 6px #0f0;
+        .btn-action {
+            background: transparent;
             border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: 0.2s;
         }
 
-        .zoom-value {
-            color: #0f0;
+        .btn-complete { color: var(--primary); }
+        .btn-delete { color: var(--secondary); }
+        .btn-action:hover { transform: scale(1.2); }
+
+        /* --- POMODORO TIMER COMPONENT --- */
+        .timer-display {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4.5rem;
+            text-align: center;
+            margin: 20px 0;
             font-weight: bold;
-            min-width: 55px;
-            background: #000000aa;
-            padding: 2px 8px;
+            color: #fff;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+            letter-spacing: 2px;
+        }
+
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .btn-timer {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            min-width: 100px;
+        }
+
+        .btn-timer:hover {
+            background: white;
+            color: #000;
+            box-shadow: 0 0 15px #fff;
+        }
+
+        .btn-timer.active-mode {
+            background: var(--secondary);
+            color: #fff;
+            border-color: var(--secondary);
+            box-shadow: 0 0 15px var(--secondary);
+        }
+
+        .timer-modes {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-mode {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #8a99ad;
+            padding: 6px 12px;
             border-radius: 20px;
-            text-align: center;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.3s;
         }
 
-        .blink-red {
-            animation: blinkText 1.2s step-end infinite;
-            background: #0a0a0a;
-            padding: 4px 10px;
-            border-radius: 6px;
-            font-size: 11px;
+        .btn-mode.active {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: rgba(0, 255, 204, 0.05);
         }
 
-        @keyframes blinkText {
-            0%, 100% { opacity: 1; text-shadow: 0 0 4px #0f0; border-color: #0f0; }
-            50% { opacity: 0.6; text-shadow: 0 0 1px #0f0; border-color: #2a8f2a; }
-        }
-
-        .loader {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: black;
-            border: 2px solid #0f0;
-            padding: 22px 36px;
-            z-index: 200;
-            text-align: center;
-            color: #0f0;
-            font-family: monospace;
-            backdrop-filter: blur(12px);
-            box-shadow: 0 0 35px #0f0;
-            border-radius: 16px;
-            white-space: nowrap;
-        }
-
-        @media (max-width: 850px) {
-            .control-bar { top: 12px; right: 12px; padding: 6px 12px; gap: 8px; flex-wrap: wrap; width: auto; background: rgba(0,0,0,0.85); }
-            .zoom-slider-container { width: auto; }
-            input[type="range"] { width: 110px; }
-            .hud-panel { flex-direction: column; align-items: stretch; bottom: 12px; left: 12px; right: 12px; }
-            .target-list { max-width: 100%; white-space: normal; overflow-x: auto; }
-            .stat-value { font-size: 15px; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
     </style>
-    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.15.0/dist/tf.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.2/dist/coco-ssd.min.js"></script>
 </head>
 <body>
 
-<div class="camera-container">
-    <video id="video" autoplay playsinline muted></video>
-    <canvas id="trackingCanvas"></canvas>
-    
-    <!-- Control panel: zoom + camera switch -->
-    <div class="control-bar">
-        <div class="zoom-slider-container">
-            <label>🔍 ZOOM</label>
-            <input type="range" id="zoomSlider" min="1" max="100" step="0.5" value="1">
-            <div class="zoom-value" id="zoomValueDisplay">1.0x</div>
-        </div>
-        <button id="switchCamBtn" class="ctrl-btn">🔄 SWITCH CAM</button>
-    </div>
-    
-    <!-- HUD terminal -->
-    <div class="hud-panel">
-        <div class="stats">
-            <div class="stat">
-                <div class="stat-label">> TRACKING</div>
-                <div class="stat-value" id="statusLed">🔴 BOOT</div>
-            </div>
-            <div class="stat">
-                <div class="stat-label">> LOCKS</div>
-                <div class="stat-value" id="targetCount">0</div>
-            </div>
-            <div class="stat">
-                <div class="stat-label">> FPS</div>
-                <div class="stat-value" id="fpsDisplay">--</div>
-            </div>
-            <div class="stat">
-                <div class="stat-label">> ZOOM FACTOR</div>
-                <div class="stat-value" id="zoomStat">1x</div>
-            </div>
-        </div>
-        <div class="target-list" id="targetList">
-            [ WAITING FOR SIGNAL ]
-        </div>
-        <div class="blink-red">⚡ ACTIVE ZOOM TRACKER ⚡</div>
-    </div>
-</div>
+    <header>
+        <h1>STUDY MATRIX</h1>
+        <p>Log what needs to be done & Execute</p>
+    </header>
 
-<div id="loaderOverlay" class="loader">
-    <span>⟁ INITIALIZING HACKER ZOOM-EYE ⟁</span><br>
-    <span style="font-size:12px;">loading COCO-SSD & neural zoom engine...</span><br>
-    <span style="font-size:10px;">[ target acquisition 100x ready ]</span>
-</div>
+    <div class="dashboard-grid">
+        
+        <!-- PANEL 1: TASK TRACKER -->
+        <div class="panel">
+            <div class="panel-title">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>MISSION PROTOCOLS (TASKS)</span>
+            </div>
+            
+            <div class="task-input-group">
+                <input type="text" id="task-input" placeholder="Enter target objective..." onkeypress="handleKeyPress(event)">
+                <button class="btn-add" onclick="addTask()">ADD</button>
+            </div>
 
-<script>
-    (function() {
-        // DOM elements
-        const video = document.getElementById('video');
-        const canvas = document.getElementById('trackingCanvas');
-        const ctx = canvas.getContext('2d');
-        const targetCountSpan = document.getElementById('targetCount');
-        const targetListDiv = document.getElementById('targetList');
-        const statusLedSpan = document.getElementById('statusLed');
-        const fpsDisplaySpan = document.getElementById('fpsDisplay');
-        const zoomStatSpan = document.getElementById('zoomStat');
-        const loaderDiv = document.getElementById('loaderOverlay');
-        const zoomSlider = document.getElementById('zoomSlider');
-        const zoomValueDisplay = document.getElementById('zoomValueDisplay');
-        const switchCamBtn = document.getElementById('switchCamBtn');
-        
-        // global state
-        let model = null;
-        let isDetecting = false;
-        let detectionFrameRequest = null;
-        let currentPredictions = [];
-        let detectionEnabled = true;
-        let currentZoom = 1.0;
-        let currentFacingMode = "user"; // 'user' or 'environment'
-        let activeStream = null;
-        
-        // FPS tracking
-        let frameCount = 0;
-        let lastFpsUpdate = performance.now();
-        let fps = 0;
-        
-        // confidence threshold (hacker)
-        const CONFIDENCE_THRESHOLD = 0.55;
-        
-        // ----- Helper: update HUD with predictions -----
-        function updateHUD(predictions) {
-            const highConf = predictions.filter(p => p.score >= CONFIDENCE_THRESHOLD);
-            const count = highConf.length;
-            targetCountSpan.innerText = count;
-            if (count === 0) {
-                targetListDiv.innerHTML = `<span>> NO TARGETS | IDLE MODE</span>`;
-                statusLedSpan.innerHTML = "🟢 SCANNING";
-            } else {
-                statusLedSpan.innerHTML = `🎯 TRACKING (${count})`;
-                const topTargets = highConf.slice(0, 5).map((t, idx) => {
-                    let label = t.class.toUpperCase();
-                    let conf = Math.floor(t.score * 100);
-                    return `[${idx+1}] ${label} ${conf}%`;
-                }).join('  ||  ');
-                if (highConf.length > 5) {
-                    targetListDiv.innerHTML = `<span>${topTargets} +${highConf.length-5}</span>`;
-                } else {
-                    targetListDiv.innerHTML = `<span>${topTargets}</span>`;
-                }
-            }
-        }
-        
-        // FPS counter
-        function updateFPS() {
-            frameCount++;
-            const now = performance.now();
-            if (now - lastFpsUpdate >= 1000) {
-                fps = frameCount;
-                fpsDisplaySpan.innerText = fps;
-                frameCount = 0;
-                lastFpsUpdate = now;
-            }
-        }
-        
-        // ---- Hacker-style drawing with original coordinates (CSS transform handles zoom alignment) ----
-        function drawTrackingOverlay(videoWidth, videoHeight, predictions) {
-            if (!ctx || videoWidth === 0 || videoHeight === 0) return;
-            canvas.width = videoWidth;
-            canvas.height = videoHeight;
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            <ul class="task-list" id="task-list">
+                <!-- Tasks loaded dynamically via JavaScript -->
+            </ul>
+        </div>
+
+        <!-- PANEL 2: STUDY TIMER -->
+        <div class="panel">
+            <div class="panel-title">
+                <i class="fa-solid fa-clock"></i>
+                <span>FOCUS CHRONOMETER</span>
+            </div>
             
-            // draw grid (cyber background)
-            ctx.save();
-            ctx.globalAlpha = 0.2;
-            ctx.strokeStyle = "#0f0";
-            ctx.lineWidth = 0.8;
-            const step = 50;
-            for (let x = 0; x < canvas.width; x += step) {
-                ctx.beginPath();
-                ctx.moveTo(x, 0);
-                ctx.lineTo(x, canvas.height);
-                ctx.stroke();
-            }
-            for (let y = 0; y < canvas.height; y += step) {
-                ctx.beginPath();
-                ctx.moveTo(0, y);
-                ctx.lineTo(canvas.width, y);
-                ctx.stroke();
-            }
-            ctx.globalAlpha = 1;
+            <div class="timer-modes">
+                <button class="btn-mode active" onclick="setTimerMode('work', 25)">Focus (25m)</button>
+                <button class="btn-mode" onclick="setTimerMode('break', 5)">Short Break (5m)</button>
+            </div>
+
+            <div class="timer-display" id="timer-display">25:00</div>
+
+            <div class="timer-controls">
+                <button class="btn-timer" id="btn-start" onclick="toggleTimer()">START</button>
+                <button class="btn-timer" onclick="resetTimer()">RESET</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- TASK MANAGER LOGIC ---
+        let tasks = JSON.parse(localStorage.getItem('study_tasks')) || [
+            { text: "Setup Python deep-dive structure", completed: false },
+            { text: "Review active terminal network commands", completed: true }
+        ];
+
+        function renderTasks() {
+            const list = document.getElementById('task-list');
+            list.innerHTML = '';
             
-            const validTargets = predictions.filter(p => p.score >= CONFIDENCE_THRESHOLD);
-            validTargets.forEach((pred, idx) => {
-                const [x, y, w, h] = pred.bbox;
-                const label = pred.class;
-                const confidence = Math.floor(pred.score * 100);
-                
-                ctx.shadowBlur = 0;
-                ctx.strokeStyle = "#0f0";
-                ctx.lineWidth = 2.5;
-                ctx.shadowColor = "#0f0";
-                ctx.shadowBlur = 7;
-                
-                // corner brackets
-                const cornerLen = Math.min(28, w * 0.25, h * 0.25);
-                ctx.beginPath();
-                ctx.moveTo(x, y + cornerLen);
-                ctx.lineTo(x, y);
-                ctx.lineTo(x + cornerLen, y);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.moveTo(x + w - cornerLen, y);
-                ctx.lineTo(x + w, y);
-                ctx.lineTo(x + w, y + cornerLen);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.moveTo(x, y + h - cornerLen);
-                ctx.lineTo(x, y + h);
-                ctx.lineTo(x + cornerLen, y + h);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.moveTo(x + w - cornerLen, y + h);
-                ctx.lineTo(x + w, y + h);
-                ctx.lineTo(x + w, y + h - cornerLen);
-                ctx.stroke();
-                
-                // crosshair lock
-                ctx.beginPath();
-                ctx.moveTo(x + w/2, y + h/2 - 10);
-                ctx.lineTo(x + w/2, y + h/2 + 10);
-                ctx.moveTo(x + w/2 - 10, y + h/2);
-                ctx.lineTo(x + w/2 + 10, y + h/2);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.arc(x + w/2, y + h/2, 7, 0, 2 * Math.PI);
-                ctx.stroke();
-                
-                // scanlines inside
-                ctx.globalAlpha = 0.35;
-                for (let i = 0; i < 3; i++) {
-                    ctx.beginPath();
-                    ctx.moveTo(x + 6, y + 12 + i*14);
-                    ctx.lineTo(x + w - 6, y + 12 + i*14);
-                    ctx.stroke();
-                }
-                ctx.globalAlpha = 1;
-                
-                // label background
-                const labelText = `${label.toUpperCase()} [${confidence}%]`;
-                ctx.font = "bold 15px 'Courier New', monospace";
-                const textW = ctx.measureText(labelText).width;
-                ctx.fillStyle = "#000000bb";
-                ctx.fillRect(x - 2, y - 20, textW + 10, 22);
-                ctx.fillStyle = "#0f0";
-                ctx.fillText(labelText, x, y - 6);
-                
-                ctx.font = "10px monospace";
-                ctx.fillStyle = "#b0ff90";
-                ctx.fillText(`> LOCK:${confidence} | ID:0x${(idx+1)*3F}`, x + 5, y + h - 8);
+            tasks.forEach((task, index) => {
+                const li = document.createElement('li');
+                li.className = `task-item ${task.completed ? 'completed' : ''}`;
+                li.innerHTML = `
+                    <span class="task-text">${task.text}</span>
+                    <div class="task-actions">
+                        <button class="btn-action btn-complete" onclick="toggleTask(${index})" title="Complete Task">
+                            <i class="fa-solid ${task.completed ? 'fa-circle-left' : 'fa-circle-check'}"></i>
+                        </button>
+                        <button class="btn-action btn-delete" onclick="deleteTask(${index})" title="Delete Task">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                list.appendChild(li);
             });
-            
-            // moving scanline glitch
-            ctx.beginPath();
-            const scanY = (Date.now() % 1800) / 1800 * canvas.height;
-            ctx.strokeStyle = "#0f0";
-            ctx.lineWidth = 2;
-            ctx.shadowBlur = 6;
-            ctx.moveTo(0, scanY);
-            ctx.lineTo(canvas.width, scanY);
-            ctx.stroke();
-            ctx.fillStyle = "#00ff0044";
-            ctx.fillRect(0, scanY-1, canvas.width, 2);
-            ctx.shadowBlur = 0;
-            ctx.restore();
+            localStorage.setItem('study_tasks', JSON.stringify(tasks));
         }
-        
-        // ----- Apply zoom to video & canvas using CSS transform (maintains alignment)-----
-        function setZoomLevel(zoom) {
-            currentZoom = Math.min(100, Math.max(1, zoom));
-            const scaleValue = currentZoom;
-            const transformStyle = `translate(-50%, -50%) scale(${scaleValue})`;
-            video.style.transform = transformStyle;
-            canvas.style.transform = transformStyle;
-            zoomValueDisplay.innerText = currentZoom.toFixed(1) + "x";
-            zoomStatSpan.innerText = currentZoom.toFixed(1) + "x";
-            zoomSlider.value = currentZoom;
-        }
-        
-        // ----- Detection loop (async hacker style)-----
-        async function runDetection() {
-            if (!model || !video || video.readyState < 2 || isDetecting || !detectionEnabled) {
-                detectionFrameRequest = requestAnimationFrame(() => runDetection());
-                return;
-            }
-            isDetecting = true;
-            try {
-                const predictions = await model.detect(video);
-                currentPredictions = predictions;
-                if (video.videoWidth && video.videoHeight) {
-                    drawTrackingOverlay(video.videoWidth, video.videoHeight, predictions);
-                } else if (canvas.clientWidth) {
-                    drawTrackingOverlay(canvas.clientWidth, canvas.clientHeight, predictions);
-                }
-                updateHUD(predictions);
-                updateFPS();
-            } catch (err) {
-                console.warn("detection glitch", err);
-                if (video.videoWidth && video.videoHeight && currentPredictions) {
-                    drawTrackingOverlay(video.videoWidth, video.videoHeight, currentPredictions);
-                }
-            } finally {
-                isDetecting = false;
-                detectionFrameRequest = requestAnimationFrame(() => runDetection());
+
+        function addTask() {
+            const input = document.getElementById('task-input');
+            const text = input.value.trim();
+            if (text) {
+                tasks.push({ text: text, completed: false });
+                input.value = '';
+                renderTasks();
             }
         }
-        
-        // ----- Camera handling (front/back switch)-----
-        async function stopCurrentStream() {
-            if (activeStream) {
-                activeStream.getTracks().forEach(track => track.stop());
-                activeStream = null;
-            }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') addTask();
         }
-        
-        async function initCamera(facingMode) {
-            await stopCurrentStream();
-            const constraints = {
-                video: {
-                    facingMode: { exact: facingMode },
-                    width: { ideal: 1920 },
-                    height: { ideal: 1080 }
-                },
-                audio: false
-            };
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia(constraints);
-                activeStream = stream;
-                video.srcObject = stream;
-                await new Promise((resolve) => {
-                    video.onloadedmetadata = () => {
-                        video.play();
-                        resolve();
-                    };
-                });
-                // reset canvas dimensions after metadata
-                if (video.videoWidth) {
-                    canvas.width = video.videoWidth;
-                    canvas.height = video.videoHeight;
-                }
-                statusLedSpan.innerHTML = "📷 CAM READY";
-                return true;
-            } catch (err) {
-                console.error("Camera error", err);
-                // fallback: try without exact constraint
-                if (facingMode === 'environment') {
-                    try {
-                        const fallbackStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-                        activeStream = fallbackStream;
-                        video.srcObject = fallbackStream;
-                        await new Promise((resolve) => { video.onloadedmetadata = resolve; });
-                        statusLedSpan.innerHTML = "📷 BACK CAM (alt)";
-                        return true;
-                    } catch(e) { console.error("fallback fail", e); }
-                } else {
-                    try {
-                        const fallbackStream = await navigator.mediaDevices.getUserMedia({ video: true });
-                        activeStream = fallbackStream;
-                        video.srcObject = fallbackStream;
-                        await new Promise((resolve) => { video.onloadedmetadata = resolve; });
-                        statusLedSpan.innerHTML = "📷 FRONT CAM (alt)";
-                        return true;
-                    } catch(e) { console.error("ultimate fail", e); }
-                }
-                statusLedSpan.innerHTML = "⚠️ CAM ERROR";
-                targetListDiv.innerHTML = "[ FATAL ] Camera unreachable";
-                return false;
-            }
+
+        function toggleTask(index) {
+            tasks[index].completed = !tasks[index].completed;
+            renderTasks();
         }
-        
-        async function switchCamera() {
-            if (!model) return;
-            detectionEnabled = false; // pause detection briefly
-            const newMode = currentFacingMode === 'user' ? 'environment' : 'user';
-            currentFacingMode = newMode;
-            statusLedSpan.innerHTML = "⟳ SWITCHING...";
-            const success = await initCamera(currentFacingMode);
-            if (success) {
-                // reset zoom to 1x after switch (safe)
-                setZoomLevel(1);
-                // small delay to let video stabilize
-                setTimeout(() => {
-                    if (video.videoWidth) {
-                        canvas.width = video.videoWidth;
-                        canvas.height = video.videoHeight;
+
+        function deleteTask(index) {
+            tasks.splice(index, 1);
+            renderTasks();
+        }
+
+        // --- TIMER LOGIC ---
+        let timerInterval;
+        let isRunning = false;
+        let currentMinutes = 25;
+        let currentSeconds = 0;
+        let totalTimeInSeconds = 25 * 60;
+
+        function updateDisplay() {
+            const display = document.getElementById('timer-display');
+            const m = String(currentMinutes).padStart(2, '0');
+            const s = String(currentSeconds).padStart(2, '0');
+            display.innerText = `${m}:${s}`;
+        }
+
+        function toggleTimer() {
+            const btn = document.getElementById('btn-start');
+            if (isRunning) {
+                clearInterval(timerInterval);
+                btn.innerText = "START";
+                btn.style.borderColor = "rgba(255, 255, 255, 0.1)";
+                btn.classList.remove('active-mode');
+            } else {
+                isRunning = true;
+                btn.innerText = "PAUSE";
+                btn.classList.add('active-mode');
+                
+                timerInterval = setInterval(() => {
+                    if (currentSeconds === 0) {
+                        if (currentMinutes === 0) {
+                            clearInterval(timerInterval);
+                            alert("Session concluded. Reset or switch focus modes!");
+                            resetTimer();
+                            return;
+                        }
+                        currentMinutes--;
+                        currentSeconds = 59;
+                    } else {
+                        currentSeconds--;
                     }
-                    detectionEnabled = true;
-                }, 200);
-            } else {
-                detectionEnabled = true;
-                statusLedSpan.innerHTML = "⚠️ SWITCH FAIL";
+                    updateDisplay();
+                }, 1000);
             }
+            isRunning = !isRunning;
         }
-        
-        // ----- load AI model -----
-        async function loadModel() {
-            try {
-                await tf.ready();
-                loaderDiv.innerHTML = `<span>⟁ DECRYPTING NEURAL ENGINE ⟁</span><br><span style="font-size:12px;">COCO-SSD / ZOOM TRACKER</span>`;
-                model = await cocoSsd.load({ base: 'mobilenet_v2' });
-                loaderDiv.style.display = 'none';
-                statusLedSpan.innerHTML = "🧠 AI ACTIVE";
-                return true;
-            } catch (err) {
-                console.error("model load error", err);
-                loaderDiv.innerHTML = `<span style="color:#f44">⚠️ MODEL FAIL</span><br>${err.message}`;
-                statusLedSpan.innerHTML = "❌ AI ERROR";
-                return false;
-            }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            document.getElementById('btn-start').innerText = "START";
+            document.getElementById('btn-start').classList.remove('active-mode');
+            currentMinutes = totalTimeInSeconds / 60;
+            currentSeconds = 0;
+            updateDisplay();
         }
-        
-        // ---- resize observer to keep canvas ratio ----
-        function syncCanvasSize() {
-            if (video.videoWidth && video.videoHeight) {
-                canvas.width = video.videoWidth;
-                canvas.height = video.videoHeight;
-                if (currentPredictions.length) {
-                    drawTrackingOverlay(video.videoWidth, video.videoHeight, currentPredictions);
-                }
-            }
-        }
-        
-        // ---- boot full system ----
-        async function bootSystem() {
-            // initial camera: front by default
-            const camSuccess = await initCamera('user');
-            if (!camSuccess) {
-                loaderDiv.style.display = 'none';
-                return;
-            }
-            const modelSuccess = await loadModel();
-            if (!modelSuccess) {
-                loaderDiv.style.display = 'none';
-                return;
-            }
+
+        function setTimerMode(mode, minutes) {
+            const buttons = document.querySelectorAll('.btn-mode');
+            buttons.forEach(b => b.classList.remove('active'));
             
-            // set zoom slider event
-            zoomSlider.addEventListener('input', (e) => {
-                const val = parseFloat(e.target.value);
-                setZoomLevel(val);
-            });
-            switchCamBtn.addEventListener('click', () => {
-                switchCamera();
-            });
-            
-            // wait for video dimensions
-            const waitForVideo = setInterval(() => {
-                if (video.videoWidth > 10 && video.videoHeight > 10) {
-                    clearInterval(waitForVideo);
-                    canvas.width = video.videoWidth;
-                    canvas.height = video.videoHeight;
-                    detectionEnabled = true;
-                    runDetection();
-                    // additional resize sync
-                    window.addEventListener('resize', () => syncCanvasSize());
-                    new ResizeObserver(() => syncCanvasSize()).observe(video);
-                }
-            }, 100);
-            
-            // set initial zoom 1x
-            setZoomLevel(1);
-            statusLedSpan.innerHTML = "🟢 ONLINE";
+            // Highlight current selection
+            if(mode === 'work') buttons[0].classList.add('active');
+            if(mode === 'break') buttons[1].classList.add('active');
+
+            totalTimeInSeconds = minutes * 60;
+            resetTimer();
         }
-        
-        bootSystem().catch(err => {
-            console.error("boot critical", err);
-            if(loaderDiv) loaderDiv.innerHTML = `<span style="color:red">!! SYSTEM FAILURE !!</span><br>${err.message}`;
-            statusLedSpan.innerHTML = "💀 KERNEL PANIC";
-        });
-    })();
-</script>
+
+        // Initialize state on load
+        renderTasks();
+        updateDisplay();
+    </script>
 </body>
 </html>
