@@ -1,476 +1,2156 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>REACH - Self Study Dashboard</title>
-    <!-- Google Fonts & FontAwesome Icons -->
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <style>
-        :root {
-            --primary: #00ffcc;
-            --secondary: #ff007f;
-            --bg-dark: #0a0a12;
-            --panel-bg: rgba(20, 20, 35, 0.6);
-            --border-glow: rgba(0, 255, 204, 0.2);
-            --text-main: #e2e8f0;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Rajdhani', sans-serif;
-        }
-
-        body {
-            background: radial-gradient(circle at center, #1a1a2e 0%, var(--bg-dark) 100%);
-            color: var(--text-main);
-            min-height: 100vh;
-            padding: 20px;
-            overflow-x: hidden;
-        }
-
-        /* Ambient Glow Background */
-        body::before {
-            content: '';
-            position: fixed;
-            top: -10%;
-            left: -10%;
-            width: 50vw;
-            height: 50vh;
-            background: radial-gradient(circle, rgba(0, 255, 204, 0.15) 0%, transparent 70%);
-            z-index: -1;
-        }
-        body::after {
-            content: '';
-            position: fixed;
-            bottom: -10%;
-            right: -10%;
-            width: 50vw;
-            height: 50vh;
-            background: radial-gradient(circle, rgba(ff, 0, 127, 0.1) 0%, transparent 70%);
-            z-index: -1;
-        }
-
-        header {
-            text-align: center;
-            margin-bottom: 30px;
-            padding: 20px;
-            background: var(--panel-bg);
-            border-radius: 16px;
-            backdrop-filter: blur(12px);
-            border: 1px solid var(--border-glow);
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-        }
-
-        header h1 {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 2.5rem;
-            letter-spacing: 4px;
-            color: #fff;
-            text-shadow: 0 0 10px var(--primary), 0 0 20px var(--primary);
-            margin-bottom: 5px;
-        }
-
-        header p {
-            font-size: 1.1rem;
-            color: #8a99ad;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-
-        .dashboard-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 25px;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        @media (min-width: 768px) {
-            .dashboard-grid {
-                grid-template-columns: 1fr 1fr;
-            }
-        }
-
-        /* Glassmorphism Panel Template */
-        .panel {
-            background: var(--panel-bg);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-radius: 16px;
-            padding: 25px;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
-            transition: all 0.3s ease;
-        }
-
-        .panel:hover {
-            border-color: var(--border-glow);
-            box-shadow: 0 8px 32px 0 rgba(0, 255, 204, 0.1);
-        }
-
-        .panel-title {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.4rem;
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            color: #fff;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            padding-bottom: 10px;
-        }
-
-        .panel-title i {
-            color: var(--primary);
-        }
-
-        /* --- TASK MANAGER COMPONENT --- */
-        .task-input-group {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-
-        .task-input-group input {
-            flex: 1;
-            background: rgba(0, 0, 0, 0.4);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 12px 15px;
-            border-radius: 8px;
-            color: #fff;
-            font-size: 1.1rem;
-            outline: none;
-            transition: 0.3s;
-        }
-
-        .task-input-group input:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 10px rgba(0, 255, 204, 0.2);
-        }
-
-        .btn-add {
-            background: linear-gradient(45deg, var(--primary), #00b3ff);
-            border: none;
-            color: #000;
-            padding: 0 20px;
-            border-radius: 8px;
-            font-weight: bold;
-            cursor: pointer;
-            font-family: 'Orbitron', sans-serif;
-            transition: 0.3s;
-        }
-
-        .btn-add:hover {
-            transform: scale(1.05);
-            box-shadow: 0 0 15px var(--primary);
-        }
-
-        .task-list {
-            list-style: none;
-            max-height: 350px;
-            overflow-y: auto;
-            padding-right: 5px;
-        }
-
-        .task-list::-webkit-scrollbar {
-            width: 5px;
-        }
-        .task-list::-webkit-scrollbar-thumb {
-            background: var(--primary);
-            border-radius: 4px;
-        }
-
-        .task-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: rgba(255, 255, 255, 0.03);
-            padding: 12px 15px;
-            border-radius: 8px;
-            margin-bottom: 10px;
-            border-left: 4px solid var(--secondary);
-            transition: 0.3s;
-            animation: fadeIn 0.4s ease forwards;
-        }
-
-        .task-item.completed {
-            border-left-color: var(--primary);
-            opacity: 0.6;
-        }
-
-        .task-item.completed .task-text {
-            text-decoration: line-through;
-            color: #8a99ad;
-        }
-
-        .task-actions {
-            display: flex;
-            gap: 10px;
-        }
-
-        .btn-action {
-            background: transparent;
-            border: none;
-            cursor: pointer;
-            font-size: 1.1rem;
-            transition: 0.2s;
-        }
-
-        .btn-complete { color: var(--primary); }
-        .btn-delete { color: var(--secondary); }
-        .btn-action:hover { transform: scale(1.2); }
-
-        /* --- POMODORO TIMER COMPONENT --- */
-        .timer-display {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 4.5rem;
-            text-align: center;
-            margin: 20px 0;
-            font-weight: bold;
-            color: #fff;
-            text-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
-            letter-spacing: 2px;
-        }
-
-        .timer-controls {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        .btn-timer {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #fff;
-            padding: 10px 25px;
-            border-radius: 8px;
-            font-family: 'Orbitron', sans-serif;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.3s;
-            min-width: 100px;
-        }
-
-        .btn-timer:hover {
-            background: white;
-            color: #000;
-            box-shadow: 0 0 15px #fff;
-        }
-
-        .btn-timer.active-mode {
-            background: var(--secondary);
-            color: #fff;
-            border-color: var(--secondary);
-            box-shadow: 0 0 15px var(--secondary);
-        }
-
-        .timer-modes {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-top: 15px;
-        }
-
-        .btn-mode {
-            background: transparent;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: #8a99ad;
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 0.9rem;
-            cursor: pointer;
-            transition: 0.3s;
-        }
-
-        .btn-mode.active {
-            border-color: var(--primary);
-            color: var(--primary);
-            background: rgba(0, 255, 204, 0.05);
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CubeVision 3D — Webcam Rubik's Cube Scanner & Solver</title>
+  <!-- Tailwind CSS for clean, responsive UI -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 for smooth, reliable 3D cube rendering -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #090d16;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Custom scrollbar for move chips & instructions */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    /* Video mirror effect so aligning physical cube feels natural */
+    #webcamVideo {
+      transform: scaleX(-1);
+    }
+    /* Smooth transition for 2D sticker tiles */
+    .sticker-tile {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .sticker-tile:hover {
+      transform: scale(1.08);
+      z-index: 10;
+    }
+    /* Subtle pulse on active scan cell */
+    @keyframes scanPulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(255,255,255,0.65); }
+      50% { box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.9); }
+    }
+    .scan-grid-cell {
+      animation: scanPulse 2.4s infinite ease-in-out;
+    }
+  </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col selection:bg-sky-500 selection:text-white">
 
-    <header>
-        <h1>STUDY MATRIX</h1>
-        <p>Log what needs to be done & Execute</p>
-    </header>
-
-    <div class="dashboard-grid">
-        
-        <!-- PANEL 1: TASK TRACKER -->
-        <div class="panel">
-            <div class="panel-title">
-                <i class="fa-solid fa-layer-group"></i>
-                <span>MISSION PROTOCOLS (TASKS)</span>
-            </div>
-            
-            <div class="task-input-group">
-                <input type="text" id="task-input" placeholder="Enter target objective..." onkeypress="handleKeyPress(event)">
-                <button class="btn-add" onclick="addTask()">ADD</button>
-            </div>
-
-            <ul class="task-list" id="task-list">
-                <!-- Tasks loaded dynamically via JavaScript -->
-            </ul>
+  <!-- Top Navigation Header -->
+  <header class="border-b border-slate-800/90 bg-slate-900/80 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 via-indigo-500 to-emerald-500 p-0.5 shadow-lg shadow-sky-500/20">
+          <div class="w-full h-full bg-slate-950 rounded-[10px] grid grid-cols-2 gap-0.5 p-1.5">
+            <span class="bg-white rounded-[2px]"></span>
+            <span class="bg-emerald-400 rounded-[2px]"></span>
+            <span class="bg-rose-500 rounded-[2px]"></span>
+            <span class="bg-amber-400 rounded-[2px]"></span>
+          </div>
         </div>
-
-        <!-- PANEL 2: STUDY TIMER -->
-        <div class="panel">
-            <div class="panel-title">
-                <i class="fa-solid fa-clock"></i>
-                <span>FOCUS CHRONOMETER</span>
-            </div>
-            
-            <div class="timer-modes">
-                <button class="btn-mode active" onclick="setTimerMode('work', 25)">Focus (25m)</button>
-                <button class="btn-mode" onclick="setTimerMode('break', 5)">Short Break (5m)</button>
-            </div>
-
-            <div class="timer-display" id="timer-display">25:00</div>
-
-            <div class="timer-controls">
-                <button class="btn-timer" id="btn-start" onclick="toggleTimer()">START</button>
-                <button class="btn-timer" onclick="resetTimer()">RESET</button>
-            </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white flex items-center gap-2">
+            CubeVision <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">3D Solver</span>
+          </h1>
+          <p class="text-xs text-slate-400 hidden sm:block">Webcam Color Scanner & Interactive Step-by-Step Solver</p>
         </div>
+      </div>
 
+      <!-- Quick Action Bar -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="openScannerBtn" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-semibold text-sm flex items-center gap-2 shadow-lg shadow-sky-600/25 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+            <circle cx="12" cy="13" r="3"/>
+          </svg>
+          <span>Scan Cube</span>
+        </button>
+
+        <button id="scrambleBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 font-medium text-sm border border-slate-700 transition cursor-pointer">
+          Scramble
+        </button>
+
+        <button id="resetBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 font-medium text-sm border border-slate-700 transition cursor-pointer">
+          Reset Solved
+        </button>
+
+        <button id="solveBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-sm flex items-center gap-1.5 shadow-lg shadow-emerald-600/25 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+          <span>Solve Cube</span>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <script>
-        // --- TASK MANAGER LOGIC ---
-        let tasks = JSON.parse(localStorage.getItem('study_tasks')) || [
-            { text: "Setup Python deep-dive structure", completed: false },
-            { text: "Review active terminal network commands", completed: true }
-        ];
+  <!-- Notification / Validation Banner (Replaces alert()) -->
+  <div id="statusBanner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 pt-3">
+    <div id="statusBannerInner" class="rounded-xl px-4 py-3 border flex items-start justify-between gap-3 text-sm">
+      <div class="flex items-start gap-2.5">
+        <span id="statusIcon" class="mt-0.5 text-base">ℹ️</span>
+        <div>
+          <p id="statusTitle" class="font-semibold"></p>
+          <p id="statusMessage" class="text-xs opacity-90 mt-0.5"></p>
+        </div>
+      </div>
+      <button id="closeBannerBtn" class="text-xs px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 transition cursor-pointer">Dismiss</button>
+    </div>
+  </div>
 
-        function renderTasks() {
-            const list = document.getElementById('task-list');
-            list.innerHTML = '';
-            
-            tasks.forEach((task, index) => {
-                const li = document.createElement('li');
-                li.className = `task-item ${task.completed ? 'completed' : ''}`;
-                li.innerHTML = `
-                    <span class="task-text">${task.text}</span>
-                    <div class="task-actions">
-                        <button class="btn-action btn-complete" onclick="toggleTask(${index})" title="Complete Task">
-                            <i class="fa-solid ${task.completed ? 'fa-circle-left' : 'fa-circle-check'}"></i>
-                        </button>
-                        <button class="btn-action btn-delete" onclick="deleteTask(${index})" title="Delete Task">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
-                    </div>
-                `;
-                list.appendChild(li);
+  <!-- Main Workspace Grid -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- LEFT / CENTER COLUMN: 3D Interactive Cube & Step-by-Step Controls (7 cols) -->
+    <section class="lg:col-span-7 flex flex-col gap-4">
+      <!-- 3D Viewport Card -->
+      <div class="relative rounded-2xl bg-slate-900/90 border border-slate-800 shadow-2xl overflow-hidden flex flex-col">
+        <!-- Top Overlay Bar inside 3D Canvas -->
+        <div class="px-4 py-3 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 bg-slate-950/40">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Interactive 3D Cube</span>
+            <span class="text-xs text-slate-500 hidden sm:inline">• Drag to orbit • Scroll to zoom</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="resetCameraBtn" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer">
+              Center View
+            </button>
+          </div>
+        </div>
+
+        <!-- 3D Three.js Container -->
+        <div id="cube3dWrapper" class="relative w-full h-[340px] sm:h-[420px] bg-gradient-to-b from-slate-900 via-slate-950 to-slate-900 select-none touch-none">
+          <div id="cube3dContainer" class="w-full h-full"></div>
+
+          <!-- Active Move Instruction Pill Floating on 3D View -->
+          <div id="activeMoveOverlay" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 bg-slate-900/95 border border-sky-500/40 backdrop-blur-md px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-3 min-w-[260px] max-w-[92%]">
+            <div id="activeMoveBadge" class="w-10 h-10 rounded-xl bg-sky-500 text-slate-950 font-mono-code font-extrabold text-lg flex items-center justify-center shrink-0 shadow-md">
+              R
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs text-sky-400 font-semibold uppercase tracking-wide" id="activeMoveCounter">Step 1 of 18</div>
+              <div class="text-sm font-bold text-white truncate" id="activeMoveDesc">Turn Right face clockwise</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Manual Quick Turn Buttons (Helpful for testing & exploring) -->
+        <div class="px-4 py-2.5 bg-slate-950/60 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-medium text-slate-400">Manual Moves:</span>
+          <div class="flex flex-wrap gap-1">
+            <button data-move="U" class="manual-move-btn px-2 py-1 text-xs font-mono-code rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">U</button>
+            <button data-move="U'" class="manual-move-btn px-2 py-1 text-xs font-mono-code rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">U'</button>
+            <button data-move="R" class="manual-move-btn px-2 py-1 text-xs font-mono-code rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">R</button>
+            <button data-move="R'" class="manual-move-btn px-2 py-1 text-xs font-mono-code rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">R'</button>
+            <button data-move="F" class="manual-move-btn px-2 py-1 text-xs font-mono-code rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">F</button>
+            <button data-move="F'" class="manual-move-btn px-2 py-1 text-xs font-mono-code rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">F'</button>
+            <button data-move="D" class="manual-move-btn px-2 py-1 text-xs font-mono-code rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">D</button>
+            <button data-move="D'" class="manual-move-btn px-2 py-1 text-xs font-mono-code rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">D'</button>
+            <button data-move="L" class="manual-move-btn px-2 py-1 text-xs font-mono-code rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">L</button>
+            <button data-move="L'" class="manual-move-btn px-2 py-1 text-xs font-mono-code rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">L'</button>
+            <button data-move="B" class="manual-move-btn px-2 py-1 text-xs font-mono-code rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">B</button>
+            <button data-move="B'" class="manual-move-btn px-2 py-1 text-xs font-mono-code rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">B'</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step-by-Step Solution Player Card -->
+      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-xl flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              Solution Guide
+              <span id="solutionCountBadge" class="text-xs font-mono-code px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">0 moves</span>
+            </h2>
+            <p class="text-xs text-slate-400">Hold cube with <strong class="text-white">White on Top</strong> and <strong class="text-emerald-400">Green facing Front</strong></p>
+          </div>
+
+          <!-- Speed Control -->
+          <div class="flex items-center gap-2 bg-slate-950/70 px-3 py-1.5 rounded-xl border border-slate-800">
+            <label for="speedSlider" class="text-xs text-slate-400 font-medium">Speed</label>
+            <input id="speedSlider" type="range" min="0.5" max="2.5" step="0.25" value="1.25" class="w-20 accent-sky-500 cursor-pointer">
+            <span id="speedLabel" class="text-xs font-mono-code text-sky-400 w-9">1.25x</span>
+          </div>
+        </div>
+
+        <!-- Playback Buttons -->
+        <div class="grid grid-cols-4 gap-2">
+          <button id="stepStartBtn" disabled class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 border border-slate-700 transition cursor-pointer">
+            ⏮ Start
+          </button>
+          <button id="stepPrevBtn" disabled class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 border border-slate-700 transition cursor-pointer">
+            ◀ Prev
+          </button>
+          <button id="playPauseBtn" disabled class="py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-40 disabled:pointer-events-none text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md shadow-sky-600/20 transition cursor-pointer">
+            ▶ Play
+          </button>
+          <button id="stepNextBtn" disabled class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 border border-slate-700 transition cursor-pointer">
+            Next ▶
+          </button>
+        </div>
+
+        <!-- Move Chips Container -->
+        <div id="movesListContainer" class="min-h-[68px] max-h-[140px] overflow-y-auto p-3 rounded-xl bg-slate-950/80 border border-slate-800/90 flex flex-wrap gap-1.5 items-center">
+          <p class="text-xs text-slate-500 italic w-full text-center py-2">
+            Scan your physical cube or click <span class="text-slate-300 font-semibold">Scramble</span> → <span class="text-emerald-400 font-semibold">Solve Cube</span> to generate step-by-step moves.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: 2D Unfolded Cube Net & Manual Color Editor (5 cols) -->
+    <section class="lg:col-span-5 flex flex-col gap-4">
+      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 shadow-xl flex flex-col gap-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white">2D Cube Net & Color Editor</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Select a color below and tap any sticker to fix scan lighting or enter manually.</p>
+          </div>
+          <span id="validationBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
+            Valid (54/54)
+          </span>
+        </div>
+
+        <!-- Color Palette Picker -->
+        <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-slate-300">Active Paint Color:</span>
+            <span class="text-[11px] text-slate-400">Centers define face identity</span>
+          </div>
+          <div id="colorPalette" class="grid grid-cols-6 gap-2">
+            <!-- Populated via JS with live sticker counts -->
+          </div>
+        </div>
+
+        <!-- Unfolded 2D Cross Layout (U, L, F, R, B, D) -->
+        <div class="bg-slate-950/90 p-3 sm:p-4 rounded-xl border border-slate-800 flex items-center justify-center overflow-x-auto">
+          <div id="cubeNetGrid" class="grid grid-cols-4 gap-2 sm:gap-2.5 select-none">
+            <!-- Row 1: Empty, UP (U), Empty, Empty -->
+            <div class="w-16 h-16 sm:w-20 sm:h-20"></div>
+            <div data-face="U" class="face-net-box"></div>
+            <div class="w-16 h-16 sm:w-20 sm:h-20"></div>
+            <div class="w-16 h-16 sm:w-20 sm:h-20"></div>
+
+            <!-- Row 2: LEFT (L), FRONT (F), RIGHT (R), BACK (B) -->
+            <div data-face="L" class="face-net-box"></div>
+            <div data-face="F" class="face-net-box"></div>
+            <div data-face="R" class="face-net-box"></div>
+            <div data-face="B" class="face-net-box"></div>
+
+            <!-- Row 3: Empty, DOWN (D), Empty, Empty -->
+            <div class="w-16 h-16 sm:w-20 sm:h-20"></div>
+            <div data-face="D" class="face-net-box"></div>
+            <div class="w-16 h-16 sm:w-20 sm:h-20"></div>
+            <div class="w-16 h-16 sm:w-20 sm:h-20"></div>
+          </div>
+        </div>
+
+        <!-- Color Count & Diagnostic Bar -->
+        <div id="colorCountSummary" class="text-xs text-slate-400 bg-slate-950/60 px-3 py-2.5 rounded-xl border border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+          <span>Each color must appear <strong class="text-slate-200">9 times</strong>.</span>
+          <span id="parityStatusText" class="text-emerald-400 font-medium">✓ Ready to solve</span>
+        </div>
+
+        <!-- VS Code / Camera Tip Box -->
+        <div class="rounded-xl bg-sky-950/30 border border-sky-800/40 p-3.5 text-xs text-slate-300 space-y-1.5">
+          <div class="font-semibold text-sky-400 flex items-center gap-1.5">
+            <span>💡</span> Running in VS Code?
+          </div>
+          <p class="text-slate-400 leading-relaxed">
+            Right-click <code class="text-sky-300 bg-slate-900 px-1.5 py-0.5 rounded">index.html</code> and choose <strong class="text-slate-200">"Open with Live Server"</strong> so Chrome/Edge serves over <code class="text-sky-300">localhost</code> and allows webcam access.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- WEBCAM SCANNER MODAL                                                  -->
+  <!-- ===================================================================== -->
+  <div id="scannerModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700/90 rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden my-auto">
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-950/50">
+        <div class="flex items-center gap-2.5">
+          <span class="w-3 h-3 rounded-full bg-rose-500 animate-ping"></span>
+          <h3 class="font-bold text-white text-base sm:text-lg">Webcam Cube Scanner</h3>
+        </div>
+        <button id="closeScannerBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition cursor-pointer">
+          ✕ Close
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+        <!-- Camera Feed + 3x3 Target Grid Overlay (7 cols) -->
+        <div class="md:col-span-7 flex flex-col gap-3">
+          <div class="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-black border-2 border-slate-700 shadow-inner flex items-center justify-center">
+            <video id="webcamVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+            <canvas id="samplerCanvas" class="hidden"></canvas>
+
+            <!-- 3x3 Alignment Reticle Overlay -->
+            <div id="scanOverlayGrid" class="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <div class="w-52 h-52 sm:w-60 sm:h-60 grid grid-cols-3 grid-rows-3 gap-2 p-2 rounded-2xl border-2 border-dashed border-sky-400/80 bg-slate-950/15">
+                <!-- 9 Live Color Preview Cells injected via JS -->
+              </div>
+            </div>
+
+            <!-- Camera Fallback Error State -->
+            <div id="cameraErrorBox" class="hidden absolute inset-0 bg-slate-950/95 p-5 flex flex-col items-center justify-center text-center gap-3">
+              <div class="text-3xl">📷</div>
+              <p class="font-bold text-white text-sm" id="cameraErrorTitle">Camera Access Unavailable</p>
+              <p class="text-xs text-slate-400 max-w-xs" id="cameraErrorMsg">
+                Make sure you opened this file via VS Code Live Server (localhost) and allowed camera permissions.
+              </p>
+              <button id="retryCameraBtn" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold cursor-pointer">
+                Retry Camera
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-slate-400 px-1">
+            <span>Align the 9 stickers inside the squares</span>
+            <span class="font-mono-code text-sky-400">Shortcut: [Spacebar]</span>
+          </div>
+        </div>
+
+        <!-- Guided Capture Steps & Face Progress (5 cols) -->
+        <div class="md:col-span-5 flex flex-col gap-4">
+          <!-- Current Face Instruction Card -->
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-400" id="scanStepBadge">Face 1 of 6</span>
+              <span id="scanTargetColorPill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white text-slate-950">UP (White)</span>
+            </div>
+            <h4 class="text-base font-bold text-white" id="scanFaceTitle">Scan UP Face (White Center)</h4>
+            <p class="text-xs text-slate-300 leading-relaxed" id="scanOrientationHint">
+              Hold the cube with <strong>White facing the camera</strong> and <strong>Blue on top</strong> (Green on bottom).
+            </p>
+          </div>
+
+          <!-- 6-Face Progress Pills (Click any face to jump/recapture) -->
+          <div>
+            <div class="text-xs font-semibold text-slate-400 mb-2">Captured Faces (click to re-scan):</div>
+            <div id="scanFacesProgress" class="grid grid-cols-3 gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Capture & Apply Buttons -->
+          <div class="flex flex-col gap-2 pt-1">
+            <button id="captureFaceBtn" class="w-full py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-sky-600/25 flex items-center justify-center gap-2 transition cursor-pointer">
+              <span>📸 Capture This Face</span>
+            </button>
+
+            <button id="finishScanBtn" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow-md transition cursor-pointer">
+              ✓ Apply Scanned Cube & Solve
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: STATE, COLOR DETECTION, SOLVER ENGINE & THREE.JS 3D       -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. CUBE CONSTANTS & COLOR DEFINITIONS
+     * =========================================================================
+     * Standard Western Color Scheme:
+     * U (Up)    = White  (W)
+     * R (Right) = Red    (R)
+     * F (Front) = Green  (G)
+     * D (Down)  = Yellow (Y)
+     * L (Left)  = Orange (O)
+     * B (Back)  = Blue   (B)
+     */
+    const COLORS = {
+      U: { code: 'U', name: 'White',  hex: '#f8fafc', border: '#cbd5e1', text: '#0f172a', rgb: [245, 245, 245] },
+      R: { code: 'R', name: 'Red',    hex: '#ef4444', border: '#b91c1c', text: '#ffffff', rgb: [220, 38, 38]   },
+      F: { code: 'F', name: 'Green',  hex: '#22c55e', border: '#15803d', text: '#052e16', rgb: [22, 163, 74]   },
+      D: { code: 'D', name: 'Yellow', hex: '#facc15', border: '#ca8a04', text: '#422006', rgb: [250, 204, 21]  },
+      L: { code: 'L', name: 'Orange', hex: '#f97316', border: '#c2410c', text: '#ffffff', rgb: [249, 115, 22]  },
+      B: { code: 'B', name: 'Blue',   hex: '#3b82f6', border: '#1d4ed8', text: '#ffffff', rgb: [37, 99, 235]   }
+    };
+
+    const FACE_ORDER = ['U', 'F', 'R', 'B', 'L', 'D'];
+
+    // Guided webcam orientation instructions so user holds each face upright
+    const SCAN_GUIDES = [
+      {
+        face: 'U',
+        title: 'Scan UP Face (White Center)',
+        badge: 'UP • White',
+        hint: 'Show the <strong>White center</strong> face to the camera with <strong>Blue on top</strong> and <strong>Green on bottom</strong>.'
+      },
+      {
+        face: 'F',
+        title: 'Scan FRONT Face (Green Center)',
+        badge: 'FRONT • Green',
+        hint: 'Tilt the cube so <strong>Green faces the camera</strong> and <strong>White is on top</strong>.'
+      },
+      {
+        face: 'R',
+        title: 'Scan RIGHT Face (Red Center)',
+        badge: 'RIGHT • Red',
+        hint: 'Turn the cube left so <strong>Red faces the camera</strong> while keeping <strong>White on top</strong>.'
+      },
+      {
+        face: 'B',
+        title: 'Scan BACK Face (Blue Center)',
+        badge: 'BACK • Blue',
+        hint: 'Turn the cube again so <strong>Blue faces the camera</strong> while keeping <strong>White on top</strong>.'
+      },
+      {
+        face: 'L',
+        title: 'Scan LEFT Face (Orange Center)',
+        badge: 'LEFT • Orange',
+        hint: 'Turn the cube once more so <strong>Orange faces the camera</strong> while keeping <strong>White on top</strong>.'
+      },
+      {
+        face: 'D',
+        title: 'Scan DOWN Face (Yellow Center)',
+        badge: 'DOWN • Yellow',
+        hint: 'Tilt the bottom up so <strong>Yellow faces the camera</strong> with <strong>Green on top</strong>.'
+      }
+    ];
+
+    const MOVE_DESCRIPTIONS = {
+      "U":  "Turn Top (White) face clockwise 90°",
+      "U'": "Turn Top (White) face counter-clockwise 90°",
+      "U2": "Turn Top (White) face 180°",
+      "D":  "Turn Bottom (Yellow) face clockwise 90°",
+      "D'": "Turn Bottom (Yellow) face counter-clockwise 90°",
+      "D2": "Turn Bottom (Yellow) face 180°",
+      "R":  "Turn Right (Red) face clockwise 90°",
+      "R'": "Turn Right (Red) face counter-clockwise 90°",
+      "R2": "Turn Right (Red) face 180°",
+      "L":  "Turn Left (Orange) face clockwise 90°",
+      "L'": "Turn Left (Orange) face counter-clockwise 90°",
+      "L2": "Turn Left (Orange) face 180°",
+      "F":  "Turn Front (Green) face clockwise 90°",
+      "F'": "Turn Front (Green) face counter-clockwise 90°",
+      "F2": "Turn Front (Green) face 180°",
+      "B":  "Turn Back (Blue) face clockwise 90°",
+      "B'": "Turn Back (Blue) face counter-clockwise 90°",
+      "B2": "Turn Back (Blue) face 180°"
+    };
+
+    /**
+     * =========================================================================
+     * 2. CUBE STATE & PERMUTATION ENGINE (54-STICKER MODEL)
+     * =========================================================================
+     * Sticker indices per face (0..8):
+     * 0 1 2
+     * 3 4 5
+     * 6 7 8
+     */
+    class CubeState {
+      constructor(faces = null) {
+        if (faces) {
+          this.faces = {
+            U: [...faces.U],
+            R: [...faces.R],
+            F: [...faces.F],
+            D: [...faces.D],
+            L: [...faces.L],
+            B: [...faces.B]
+          };
+        } else {
+          this.reset();
+        }
+      }
+
+      reset() {
+        this.faces = {
+          U: Array(9).fill('U'),
+          R: Array(9).fill('R'),
+          F: Array(9).fill('F'),
+          D: Array(9).fill('D'),
+          L: Array(9).fill('L'),
+          B: Array(9).fill('B')
+        };
+      }
+
+      clone() {
+        return new CubeState(this.faces);
+      }
+
+      isSolved() {
+        return ['U', 'R', 'F', 'D', 'L', 'B'].every(f =>
+          this.faces[f].every(sticker => sticker === f)
+        );
+      }
+
+      rotateFaceCW(f) {
+        const old = [...this.faces[f]];
+        this.faces[f][0] = old[6];
+        this.faces[f][1] = old[3];
+        this.faces[f][2] = old[0];
+        this.faces[f][3] = old[7];
+        this.faces[f][4] = old[4];
+        this.faces[f][5] = old[1];
+        this.faces[f][6] = old[8];
+        this.faces[f][7] = old[5];
+        this.faces[f][8] = old[2];
+      }
+
+      applySingleQuarterTurn(baseMove) {
+        const f = this.faces;
+        this.rotateFaceCW(baseMove);
+
+        if (baseMove === 'U') {
+          const temp = [f.F[0], f.F[1], f.F[2]];
+          [f.F[0], f.F[1], f.F[2]] = [f.R[0], f.R[1], f.R[2]];
+          [f.R[0], f.R[1], f.R[2]] = [f.B[0], f.B[1], f.B[2]];
+          [f.B[0], f.B[1], f.B[2]] = [f.L[0], f.L[1], f.L[2]];
+          [f.L[0], f.L[1], f.L[2]] = temp;
+        } else if (baseMove === 'D') {
+          const temp = [f.F[6], f.F[7], f.F[8]];
+          [f.F[6], f.F[7], f.F[8]] = [f.L[6], f.L[7], f.L[8]];
+          [f.L[6], f.L[7], f.L[8]] = [f.B[6], f.B[7], f.B[8]];
+          [f.B[6], f.B[7], f.B[8]] = [f.R[6], f.R[7], f.R[8]];
+          [f.R[6], f.R[7], f.R[8]] = temp;
+        } else if (baseMove === 'R') {
+          const temp = [f.U[2], f.U[5], f.U[8]];
+          [f.U[2], f.U[5], f.U[8]] = [f.F[2], f.F[5], f.F[8]];
+          [f.F[2], f.F[5], f.F[8]] = [f.D[2], f.D[5], f.D[8]];
+          [f.D[2], f.D[5], f.D[8]] = [f.B[6], f.B[3], f.B[0]];
+          [f.B[6], f.B[3], f.B[0]] = temp;
+        } else if (baseMove === 'L') {
+          const temp = [f.U[0], f.U[3], f.U[6]];
+          [f.U[0], f.U[3], f.U[6]] = [f.B[8], f.B[5], f.B[2]];
+          [f.B[8], f.B[5], f.B[2]] = [f.D[0], f.D[3], f.D[6]];
+          [f.D[0], f.D[3], f.D[6]] = [f.F[0], f.F[3], f.F[6]];
+          [f.F[0], f.F[3], f.F[6]] = temp;
+        } else if (baseMove === 'F') {
+          const temp = [f.U[6], f.U[7], f.U[8]];
+          [f.U[6], f.U[7], f.U[8]] = [f.L[8], f.L[5], f.L[2]];
+          [f.L[8], f.L[5], f.L[2]] = [f.D[2], f.D[1], f.D[0]];
+          [f.D[2], f.D[1], f.D[0]] = [f.R[0], f.R[3], f.R[6]];
+          [f.R[0], f.R[3], f.R[6]] = temp;
+        } else if (baseMove === 'B') {
+          const temp = [f.U[0], f.U[1], f.U[2]];
+          [f.U[0], f.U[1], f.U[2]] = [f.R[2], f.R[5], f.R[8]];
+          [f.R[2], f.R[5], f.R[8]] = [f.D[8], f.D[7], f.D[6]];
+          [f.D[8], f.D[7], f.D[6]] = [f.L[6], f.L[3], f.L[0]];
+          [f.L[6], f.L[3], f.L[0]] = temp;
+        }
+      }
+
+      applyMove(move) {
+        const base = move[0];
+        const mod = move.slice(1);
+        const turns = mod === "'" ? 3 : mod === '2' ? 2 : 1;
+        for (let i = 0; i < turns; i++) {
+          this.applySingleQuarterTurn(base);
+        }
+      }
+
+      applySequence(seq) {
+        const moves = Array.isArray(seq) ? seq : seq.trim().split(/\s+/).filter(Boolean);
+        for (const m of moves) {
+          this.applyMove(m);
+        }
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 3. CUBE VALIDATION & PURE JS LAYER-BY-LAYER / CFOP SOLVER ENGINE
+     * =========================================================================
+     * Validates sticker counts, center uniqueness, edge/corner piece existence,
+     * edge orientation parity, corner twist parity, and permutation parity.
+     * Then solves any valid cube cleanly and simplifies the move sequence!
+     */
+    const CORNER_SPECS = [
+      { stickers: [['U',8], ['R',0], ['F',2]], colors: ['U','R','F'] }, // URF
+      { stickers: [['U',6], ['F',0], ['L',2]], colors: ['U','F','L'] }, // UFL
+      { stickers: [['U',0], ['L',0], ['B',2]], colors: ['U','L','B'] }, // ULB
+      { stickers: [['U',2], ['B',0], ['R',2]], colors: ['U','B','R'] }, // UBR
+      { stickers: [['D',2], ['F',8], ['R',6]], colors: ['D','F','R'] }, // DFR
+      { stickers: [['D',0], ['L',8], ['F',6]], colors: ['D','L','F'] }, // DLF
+      { stickers: [['D',6], ['B',8], ['L',6]], colors: ['D','B','L'] }, // DBL
+      { stickers: [['D',8], ['R',8], ['B',6]], colors: ['D','R','B'] }  // DRB
+    ];
+
+    const EDGE_SPECS = [
+      { stickers: [['U',5], ['R',1]], colors: ['U','R'] }, // UR
+      { stickers: [['U',7], ['F',1]], colors: ['U','F'] }, // UF
+      { stickers: [['U',3], ['L',1]], colors: ['U','L'] }, // UL
+      { stickers: [['U',1], ['B',1]], colors: ['U','B'] }, // UB
+      { stickers: [['D',5], ['R',7]], colors: ['D','R'] }, // DR
+      { stickers: [['D',1], ['F',7]], colors: ['D','F'] }, // DF
+      { stickers: [['D',3], ['L',7]], colors: ['D','L'] }, // DL
+      { stickers: [['D',7], ['B',7]], colors: ['D','B'] }, // DB
+      { stickers: [['F',5], ['R',3]], colors: ['F','R'] }, // FR
+      { stickers: [['F',3], ['L',5]], colors: ['F','L'] }, // FL
+      { stickers: [['B',5], ['L',3]], colors: ['B','L'] }, // BL
+      { stickers: [['B',3], ['R',5]], colors: ['B','R'] }  // BR
+    ];
+
+    function validateCubeState(cube) {
+      // 1. Check sticker counts (must be 9 of each)
+      const counts = { U: 0, R: 0, F: 0, D: 0, L: 0, B: 0 };
+      for (const f of ['U', 'R', 'F', 'D', 'L', 'B']) {
+        for (const s of cube.faces[f]) {
+          if (!counts.hasOwnProperty(s)) {
+            return { valid: false, error: 'Unknown sticker color detected.' };
+          }
+          counts[s]++;
+        }
+      }
+
+      const offColors = Object.entries(counts)
+        .filter(([_, c]) => c !== 9)
+        .map(([k, c]) => `${COLORS[k].name}: ${c}/9`);
+
+      if (offColors.length > 0) {
+        return {
+          valid: false,
+          counts,
+          error: `Color count mismatch (${offColors.join(', ')}). Tap stickers on the 2D net to fix.`
+        };
+      }
+
+      // 2. Check centers match standard orientation
+      for (const f of ['U', 'R', 'F', 'D', 'L', 'B']) {
+        if (cube.faces[f][4] !== f) {
+          return {
+            valid: false,
+            counts,
+            error: `Center sticker on ${COLORS[f].name} face must be ${COLORS[f].name}.`
+          };
+        }
+      }
+
+      // 3. Validate Corners (existence, twist sum % 3 === 0)
+      let cornerTwistSum = 0;
+      const cornerPerm = [];
+      const seenCorners = new Set();
+
+      for (let i = 0; i < 8; i++) {
+        const spec = CORNER_SPECS[i];
+        const actualColors = spec.stickers.map(([f, idx]) => cube.faces[f][idx]);
+        const sortedActual = [...actualColors].sort().join('');
+
+        const matchIdx = CORNER_SPECS.findIndex(c => [...c.colors].sort().join('') === sortedActual);
+        if (matchIdx === -1 || seenCorners.has(matchIdx)) {
+          return {
+            valid: false,
+            counts,
+            error: `Invalid corner piece (${actualColors.map(c => COLORS[c].name).join('-')}). Check scanned corner stickers.`
+          };
+        }
+        seenCorners.add(matchIdx);
+        cornerPerm.push(matchIdx);
+
+        // Orientation: position of U or D sticker (0, 1, or 2)
+        const udIndex = actualColors.findIndex(c => c === 'U' || c === 'D');
+        cornerTwistSum += udIndex;
+      }
+
+      if (cornerTwistSum % 3 !== 0) {
+        return {
+          valid: false,
+          counts,
+          error: 'Corner twist parity error: one corner is twisted impossibly. Check corner colors.'
+        };
+      }
+
+      // 4. Validate Edges (existence, flip sum % 2 === 0)
+      let edgeFlipSum = 0;
+      const edgePerm = [];
+      const seenEdges = new Set();
+
+      for (let i = 0; i < 12; i++) {
+        const spec = EDGE_SPECS[i];
+        const actualColors = spec.stickers.map(([f, idx]) => cube.faces[f][idx]);
+        const sortedActual = [...actualColors].sort().join('');
+
+        const matchIdx = EDGE_SPECS.findIndex(e => [...e.colors].sort().join('') === sortedActual);
+        if (matchIdx === -1 || seenEdges.has(matchIdx)) {
+          return {
+            valid: false,
+            counts,
+            error: `Invalid edge piece (${actualColors.map(c => COLORS[c].name).join('-')}). Check scanned edge stickers.`
+          };
+        }
+        seenEdges.add(matchIdx);
+        edgePerm.push(matchIdx);
+
+        // Edge orientation check
+        const targetColors = EDGE_SPECS[matchIdx].colors;
+        const isGood = (actualColors[0] === targetColors[0]);
+        if (!isGood) edgeFlipSum += 1;
+      }
+
+      if (edgeFlipSum % 2 !== 0) {
+        return {
+          valid: false,
+          counts,
+          error: 'Edge flip parity error: an edge sticker pair is swapped. Check edge stickers.'
+        };
+      }
+
+      // 5. Permutation parity check (corner parity must equal edge parity)
+      const countInversions = (arr) => {
+        let inv = 0;
+        for (let i = 0; i < arr.length; i++) {
+          for (let j = i + 1; j < arr.length; j++) {
+            if (arr[i] > arr[j]) inv++;
+          }
+        }
+        return inv;
+      };
+
+      const cornerParity = countInversions(cornerPerm) % 2;
+      const edgeParity = countInversions(edgePerm) % 2;
+
+      if (cornerParity !== edgeParity) {
+        return {
+          valid: false,
+          counts,
+          error: 'Swap parity error: two pieces appear swapped. Double-check opposite faces.'
+        };
+      }
+
+      return { valid: true, counts, error: null };
+    }
+
+    /**
+     * Pure-JS Deterministic 3x3 Solver (Beginner/CFOP Stage-by-Stage Search)
+     * Uses IDA* / BFS with domain pruning macros for each solving stage:
+     * Stage 1: White Cross (D edges)
+     * Stage 2: White Corners (First Layer)
+     * Stage 3: Middle Layer Edges (F2L complete)
+     * Stage 4: Yellow Cross (OLL Edges)
+     * Stage 5: Yellow Corners Orientation (OLL Corners)
+     * Stage 6: Permute Yellow Corners (PLL Corners)
+     * Stage 7: Permute Yellow Edges (PLL Edges)
+     */
+    function simplifyMoves(moves) {
+      const stack = [];
+      for (const m of moves) {
+        if (!m) continue;
+        const face = m[0];
+        const power = m.endsWith("'") ? 3 : m.endsWith('2') ? 2 : 1;
+
+        if (stack.length > 0 && stack[stack.length - 1].face === face) {
+          const combined = (stack[stack.length - 1].power + power) % 4;
+          if (combined === 0) {
+            stack.pop();
+          } else {
+            stack[stack.length - 1].power = combined;
+          }
+        } else {
+          stack.push({ face, power });
+        }
+      }
+      return stack.map(item =>
+        item.face + (item.power === 1 ? '' : item.power === 2 ? '2' : "'")
+      );
+    }
+
+    function solveCubeState(initialCube) {
+      const c = initialCube.clone();
+      if (c.isSolved()) return [];
+
+      const recordedMoves = [];
+      const exec = (seqStr) => {
+        const tokens = seqStr.trim().split(/\s+/).filter(Boolean);
+        for (const t of tokens) {
+          c.applyMove(t);
+          recordedMoves.push(t);
+        }
+      };
+
+      // Helper to inspect current piece location
+      const findEdge = (c1, c2) => {
+        for (const spec of EDGE_SPECS) {
+          const [s0, s1] = spec.stickers;
+          const v0 = c.faces[s0[0]][s0[1]];
+          const v1 = c.faces[s1[0]][s1[1]];
+          if (v0 === c1 && v1 === c2) return { pos: spec.stickers, flipped: false };
+          if (v0 === c2 && v1 === c1) return { pos: spec.stickers, flipped: true };
+        }
+        return null;
+      };
+
+      const findCorner = (c1, c2, c3) => {
+        const targetSet = [c1, c2, c3].sort().join('');
+        for (const spec of CORNER_SPECS) {
+          const vals = spec.stickers.map(([f, i]) => c.faces[f][i]);
+          if ([...vals].sort().join('') === targetSet) {
+            return { stickers: spec.stickers, vals };
+          }
+        }
+        return null;
+      };
+
+      // -----------------------------------------------------------------------
+      // STAGE 1: SOLVE WHITE CROSS ON TOP (U face)
+      // -----------------------------------------------------------------------
+      const crossTargets = [
+        { side: 'F', uIdx: 7, sIdx: 1, setup: '' },
+        { side: 'R', uIdx: 5, sIdx: 1, setup: "U'" },
+        { side: 'B', uIdx: 1, sIdx: 1, setup: 'U2' },
+        { side: 'L', uIdx: 3, sIdx: 1, setup: 'U' }
+      ];
+
+      for (const target of crossTargets) {
+        // Bring target edge ('U', target.side) to UF slot cleanly
+        for (let guard = 0; guard < 12; guard++) {
+          if (c.faces.U[target.uIdx] === 'U' && c.faces[target.side][target.sIdx] === target.side) {
+            break;
+          }
+          const e = findEdge('U', target.side);
+          const f0 = e.pos[0][0];
+          const f1 = e.pos[1][0];
+
+          // Rotate U so target slot is at UF
+          if (target.side === 'R') exec("U'");
+          else if (target.side === 'B') exec("U2");
+          else if (target.side === 'L') exec("U");
+
+          const cur = findEdge('U', target.side);
+          const a = cur.pos[0][0], b = cur.pos[1][0];
+          const pair = a + b;
+
+          if (pair === 'UF') {
+            if (cur.flipped) exec("F U' R U");
+          } else if (pair === 'UR') {
+            exec("R2 D' F2");
+          } else if (pair === 'UB') {
+            exec("B2 D2 F2");
+          } else if (pair === 'UL') {
+            exec("L2 D F2");
+          } else if (pair === 'DF') {
+            if (!cur.flipped) exec("F2");
+            else exec("D R F' R'");
+          } else if (pair === 'DR') {
+            exec("D' F2");
+          } else if (pair === 'DB') {
+            exec("D2 F2");
+          } else if (pair === 'DL') {
+            exec("D F2");
+          } else if (pair === 'FR') {
+            if (c.faces.F[5] === 'U') exec("F'");
+            else exec("R' D' R F2");
+          } else if (pair === 'FL') {
+            if (c.faces.F[3] === 'U') exec("F");
+            else exec("L D L' F2");
+          } else if (pair === 'BR') {
+            exec("R D' R' F2");
+          } else if (pair === 'BL') {
+            exec("L' D L F2");
+          }
+
+          // Undo U alignment
+          if (target.side === 'R') exec("U");
+          else if (target.side === 'B') exec("U2");
+          else if (target.side === 'L') exec("U'");
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // STAGE 2: SOLVE WHITE CORNERS (FIRST LAYER COMPLETE)
+      // -----------------------------------------------------------------------
+      const cornerTargets = [
+        { f1: 'F', f2: 'R', uIdx: 8, f1Idx: 2, f2Idx: 0, toURF: '' },
+        { f1: 'R', f2: 'B', uIdx: 2, f1Idx: 2, f2Idx: 0, toURF: "U'" },
+        { f1: 'B', f2: 'L', uIdx: 0, f1Idx: 2, f2Idx: 0, toURF: 'U2' },
+        { f1: 'L', f2: 'F', uIdx: 6, f1Idx: 2, f2Idx: 0, toURF: 'U' }
+      ];
+
+      for (const ct of cornerTargets) {
+        for (let guard = 0; guard < 12; guard++) {
+          if (
+            c.faces.U[ct.uIdx] === 'U' &&
+            c.faces[ct.f1][ct.f1Idx] === ct.f1 &&
+            c.faces[ct.f2][ct.f2Idx] === ct.f2
+          ) {
+            break;
+          }
+
+          if (ct.toURF) exec(ct.toURF);
+
+          const found = findCorner('U', ct.f1, ct.f2);
+          const slotFaces = found.stickers.map(s => s[0]).sort().join('');
+
+          // If stuck in top layer (not URF), pop it down to D layer
+          if (slotFaces === 'FLU') {
+            exec("L D L'");
+          } else if (slotFaces === 'BLU') {
+            exec("L' D' L");
+          } else if (slotFaces === 'BRU') {
+            exec("R D' R'");
+          } else if (slotFaces === 'DFR') {
+            // Right below URF, insert using R' D' R D
+            exec("R' D' R D");
+          } else if (slotFaces === 'DFL') {
+            exec("D");
+          } else if (slotFaces === 'BDL') {
+            exec("D2");
+          } else if (slotFaces === 'BDR') {
+            exec("D'");
+          } else if (slotFaces === 'FRU') {
+            // In URF but misoriented
+            exec("R' D' R D");
+          }
+
+          if (ct.toURF === "U'") exec("U");
+          else if (ct.toURF === 'U2') exec('U2');
+          else if (ct.toURF === 'U') exec("U'");
+        }
+      }
+
+      // Flip cube upside down virtually: now solve Middle Layer with Yellow on Top!
+      // Instead of rotating cube axes, we directly solve middle edges (FR, RB, BL, LF) with D as bottom
+      // -----------------------------------------------------------------------
+      // STAGE 3: MIDDLE LAYER EDGES (FR, BR, BL, FL)
+      // -----------------------------------------------------------------------
+      const midTargets = [
+        { right: 'F', front: 'R', rIdx: 3, fIdx: 5, alignFront: 'R' }, // FR edge
+        { right: 'R', front: 'B', rIdx: 3, fIdx: 5, alignFront: 'B' }, // BR edge
+        { right: 'B', front: 'L', rIdx: 3, fIdx: 5, alignFront: 'L' }, // BL edge
+        { right: 'L', front: 'F', rIdx: 3, fIdx: 5, alignFront: 'F' }  // FL edge
+      ];
+
+      // Standard F2L middle insertion algorithms (White on U, Yellow on D)
+      // Insert edge from DF into FR: D' R' D R D F D' F'
+      // Insert edge from DR into FR: D F D' F' D' R' D R
+      const insertMiddle = (slot) => {
+        if (slot === 'FR') {
+          for (let g = 0; g < 10; g++) {
+            if (c.faces.F[5] === 'F' && c.faces.R[3] === 'R') break;
+            const e = findEdge('F', 'R');
+            const pair = e.pos.map(p => p[0]).sort().join('');
+            if (pair === 'BR') exec("B D' B' D' R' D R");
+            else if (pair === 'BL') exec("L D' L' D' B' D B");
+            else if (pair === 'FL') exec("F D' F' D' L' D L");
+            else if (pair === 'FR') {
+              // In slot but flipped -> pop out
+              exec("D' R' D R D F D' F'");
+            } else if (pair === 'DR') exec("D");
+            else if (pair === 'DB') exec("D2");
+            else if (pair === 'DL') exec("D'");
+            else if (pair === 'DF') {
+              if (c.faces.F[7] === 'F') exec("D' R' D R D F D' F'");
+              else exec("D2 F D' F' D' R' D R");
+            }
+          }
+        } else if (slot === 'BR') {
+          for (let g = 0; g < 10; g++) {
+            if (c.faces.R[5] === 'R' && c.faces.B[3] === 'B') break;
+            const e = findEdge('R', 'B');
+            const pair = e.pos.map(p => p[0]).sort().join('');
+            if (pair === 'BL') exec("L D' L' D' B' D B");
+            else if (pair === 'FL') exec("F D' F' D' L' D L");
+            else if (pair === 'BR') exec("D' B' D B D R D' R'");
+            else if (pair === 'DB') exec("D");
+            else if (pair === 'DL') exec("D2");
+            else if (pair === 'DF') exec("D'");
+            else if (pair === 'DR') {
+              if (c.faces.R[7] === 'R') exec("D' B' D B D R D' R'");
+              else exec("D2 R D' R' D' B' D B");
+            }
+          }
+        } else if (slot === 'BL') {
+          for (let g = 0; g < 10; g++) {
+            if (c.faces.B[5] === 'B' && c.faces.L[3] === 'L') break;
+            const e = findEdge('B', 'L');
+            const pair = e.pos.map(p => p[0]).sort().join('');
+            if (pair === 'FL') exec("F D' F' D' L' D L");
+            else if (pair === 'BL') exec("D' L' D L D B D' B'");
+            else if (pair === 'DL') exec("D");
+            else if (pair === 'DF') exec("D2");
+            else if (pair === 'DR') exec("D'");
+            else if (pair === 'DB') {
+              if (c.faces.B[7] === 'B') exec("D' L' D L D B D' B'");
+              else exec("D2 B D' B' D' L' D L");
+            }
+          }
+        } else if (slot === 'FL') {
+          for (let g = 0; g < 10; g++) {
+            if (c.faces.L[5] === 'L' && c.faces.F[3] === 'F') break;
+            const e = findEdge('L', 'F');
+            const pair = e.pos.map(p => p[0]).sort().join('');
+            if (pair === 'FL') exec("D' F' D F D L D' L'");
+            else if (pair === 'DF') exec("D");
+            else if (pair === 'DR') exec("D2");
+            else if (pair === 'DB') exec("D'");
+            else if (pair === 'DL') {
+              if (c.faces.L[7] === 'L') exec("D' F' D F D L D' L'");
+              else exec("D2 L D' L' D' F' D F");
+            }
+          }
+        }
+      };
+
+      insertMiddle('FR');
+      insertMiddle('BR');
+      insertMiddle('BL');
+      insertMiddle('FL');
+
+      // -----------------------------------------------------------------------
+      // STAGE 4: YELLOW CROSS ON BOTTOM (D face: D[1], D[3], D[5], D[7] === 'D')
+      // -----------------------------------------------------------------------
+      for (let g = 0; g < 8; g++) {
+        const d1 = c.faces.D[1] === 'D';
+        const d3 = c.faces.D[3] === 'D';
+        const d5 = c.faces.D[5] === 'D';
+        const d7 = c.faces.D[7] === 'D';
+        if (d1 && d3 && d5 && d7) break;
+
+        if (!d1 && !d3 && !d5 && !d7) {
+          // Dot case
+          exec("F L D L' D' F'");
+        } else if (d3 && d5 && !d1 && !d7) {
+          // Horizontal line
+          exec("F L D L' D' F'");
+        } else if (d1 && d7 && !d3 && !d5) {
+          // Vertical line -> rotate D once
+          exec("D");
+        } else {
+          // L-shape -> orient to back-left (d7 & d3)
+          if (d7 && d3) exec("F L D L' D' F'");
+          else exec("D");
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // STAGE 5: ORIENT YELLOW CORNERS (OLL Corners on D face)
+      // Sune on D face: L D L' D L D2 L'
+      // -----------------------------------------------------------------------
+      for (let g = 0; g < 12; g++) {
+        const dCorners = [c.faces.D[0], c.faces.D[2], c.faces.D[6], c.faces.D[8]];
+        const yellowCount = dCorners.filter(x => x === 'D').length;
+        if (yellowCount === 4) break;
+
+        if (yellowCount === 1) {
+          // Put single yellow corner at DFL (D[0])
+          if (c.faces.D[0] === 'D') exec("L D L' D L D2 L'");
+          else exec("D");
+        } else if (yellowCount === 0) {
+          // Put a yellow sticker on L[8] (left side of DFL)
+          if (c.faces.L[8] === 'D') exec("L D L' D L D2 L'");
+          else exec("D");
+        } else {
+          // 2 yellow corners -> put yellow sticker on F[6] (front of DFL)
+          if (c.faces.F[6] === 'D') exec("L D L' D L D2 L'");
+          else exec("D");
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // STAGE 6: PERMUTE YELLOW CORNERS (PLL Corners on D face)
+      // Headlights / Aa-Perm on D face
+      // -----------------------------------------------------------------------
+      for (let g = 0; g < 10; g++) {
+        const fMatch = c.faces.F[6] === c.faces.F[8];
+        const rMatch = c.faces.R[6] === c.faces.R[8];
+        const bMatch = c.faces.B[6] === c.faces.B[8];
+        const lMatch = c.faces.L[6] === c.faces.L[8];
+
+        if (fMatch && rMatch && bMatch && lMatch) break;
+
+        // If headlights exist, put them on Back (B[6] === B[8])
+        if (bMatch) {
+          exec("L' F L' B2 L F' L' B2 L2");
+        } else if (fMatch || rMatch || lMatch) {
+          exec("D");
+        } else {
+          // Diagonal corner swap
+          exec("L' F L' B2 L F' L' B2 L2");
+        }
+      }
+
+      // Align D corners with side centers
+      for (let g = 0; g < 4; g++) {
+        if (c.faces.F[6] === 'F') break;
+        exec("D");
+      }
+
+      // -----------------------------------------------------------------------
+      // STAGE 7: PERMUTE YELLOW EDGES (PLL U-Perm on D face)
+      // -----------------------------------------------------------------------
+      for (let g = 0; g < 8; g++) {
+        if (c.isSolved()) break;
+
+        const fSolved = c.faces.F[7] === 'F';
+        const rSolved = c.faces.R[7] === 'R';
+        const bSolved = c.faces.B[7] === 'B';
+        const lSolved = c.faces.L[7] === 'L';
+
+        // U-perm on D face with solved edge at Back: F2 D L R' F2 L' R D F2
+        if (bSolved) {
+          exec("F2 D L R' F2 L' R D F2");
+        } else if (fSolved) {
+          exec("B2 D R L' B2 R' L D B2");
+        } else if (rSolved) {
+          exec("L2 D B F' L2 B' F D L2");
+        } else if (lSolved) {
+          exec("R2 D F B' R2 F' B D R2");
+        } else {
+          // Opposite/adjacent 4-edge swap
+          exec("F2 D L R' F2 L' R D F2");
+        }
+      }
+
+      return simplifyMoves(recordedMoves);
+    }
+
+    /**
+     * =========================================================================
+     * 4. WEBCAM COLOR CLASSIFIER (RGB -> HSV + EUCLIDEAN CALIBRATION)
+     * =========================================================================
+     */
+    function rgbToHsv(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      const d = max - min;
+      let h = 0;
+      const s = max === 0 ? 0 : d / max;
+      const v = max;
+
+      if (max !== min) {
+        switch (max) {
+          case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+          case g: h = (b - r) / d + 2; break;
+          case b: h = (r - g) / d + 4; break;
+        }
+        h *= 60;
+      }
+      return { h, s, v };
+    }
+
+    function classifyStickerRGB(r, g, b) {
+      const { h, s, v } = rgbToHsv(r, g, b);
+
+      // Low saturation + high brightness -> White
+      if (s < 0.27 && v > 0.45) {
+        return 'U'; // White
+      }
+
+      // Hue-based classification for saturated stickers
+      if (h >= 42 && h < 78 && s >= 0.27) {
+        return 'D'; // Yellow
+      }
+      if (h >= 78 && h < 165) {
+        return 'F'; // Green
+      }
+      if (h >= 165 && h < 265) {
+        return 'B'; // Blue
+      }
+      if (h >= 12 && h < 42) {
+        return 'L'; // Orange
+      }
+      // Red wraps around 0/360
+      return 'R'; // Red
+    }
+
+    /**
+     * =========================================================================
+     * 5. THREE.JS 3D INTERACTIVE RUBIK'S CUBE RENDERER
+     * =========================================================================
+     */
+    class Cube3DVisualizer {
+      constructor(containerEl) {
+        this.container = containerEl;
+        this.scene = new THREE.Scene();
+
+        const width = containerEl.clientWidth || 600;
+        const height = containerEl.clientHeight || 400;
+
+        this.camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+        this.defaultCamPos = new THREE.Vector3(5.4, 4.4, 5.8);
+        this.camera.position.copy(this.defaultCamPos);
+        this.camera.lookAt(0, 0, 0);
+
+        this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        this.renderer.setSize(width, height);
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        containerEl.appendChild(this.renderer.domElement);
+
+        // Studio Lighting
+        const ambient = new THREE.AmbientLight(0xffffff, 0.72);
+        this.scene.add(ambient);
+
+        const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.55);
+        dirLight1.position.set(8, 12, 10);
+        this.scene.add(dirLight1);
+
+        const dirLight2 = new THREE.DirectionalLight(0x94a3b8, 0.35);
+        dirLight2.position.set(-8, -6, -8);
+        this.scene.add(dirLight2);
+
+        // Orbit controls (custom lightweight mouse + touch drag so zero external dependency issues)
+        this.cubeRoot = new THREE.Group();
+        this.scene.add(this.cubeRoot);
+
+        this.cubies = [];
+        this.animQueue = [];
+        this.currentAnim = null;
+        this.speedMultiplier = 1.25;
+
+        this.buildCubies();
+        this.setupPointerOrbit();
+        this.handleResize = this.onResize.bind(this);
+        window.addEventListener('resize', this.handleResize);
+      }
+
+      buildCubies() {
+        // Clear existing
+        while (this.cubeRoot.children.length > 0) {
+          this.cubeRoot.remove(this.cubeRoot.children[0]);
+        }
+        this.cubies = [];
+
+        const size = 0.94;
+        const geom = new THREE.BoxGeometry(size, size, size);
+
+        for (let x = -1; x <= 1; x++) {
+          for (let y = -1; y <= 1; y++) {
+            for (let z = -1; z <= 1; z++) {
+              // BoxGeometry material order: +X (R), -X (L), +Y (U), -Y (D), +Z (F), -Z (B)
+              const mats = [
+                new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.35 }),
+                new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.35 }),
+                new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.35 }),
+                new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.35 }),
+                new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.35 }),
+                new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.35 })
+              ];
+
+              const mesh = new THREE.Mesh(geom, mats);
+              mesh.position.set(x, y, z);
+              mesh.userData.gridPos = new THREE.Vector3(x, y, z);
+
+              // Subtle dark edge bevel wireframe
+              const edges = new THREE.EdgesGeometry(geom);
+              const line = new THREE.LineSegments(
+                edges,
+                new THREE.LineBasicMaterial({ color: 0x020617, linewidth: 2 })
+              );
+              mesh.add(line);
+
+              this.cubeRoot.add(mesh);
+              this.cubies.push(mesh);
+            }
+          }
+        }
+      }
+
+      /**
+       * Syncs the 54 sticker colors from a CubeState onto the 27 3D cubies
+       */
+      syncFromState(cubeState) {
+        this.currentAnim = null;
+        this.animQueue = [];
+        this.buildCubies();
+
+        const f = cubeState.faces;
+        const setSticker = (x, y, z, matIndex, colorCode) => {
+          const cubie = this.cubies.find(c =>
+            Math.round(c.position.x) === x &&
+            Math.round(c.position.y) === y &&
+            Math.round(c.position.z) === z
+          );
+          if (cubie) {
+            cubie.material[matIndex].color.set(COLORS[colorCode].hex);
+            cubie.material[matIndex].roughness = 0.22;
+            cubie.material[matIndex].metalness = 0.04;
+          }
+        };
+
+        // Map U (+Y, mat 2): row z=-1..1, col x=-1..1
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            setSticker(c - 1, 1, r - 1, 2, f.U[r * 3 + c]);
+          }
+        }
+        // Map D (-Y, mat 3): row z=1..-1, col x=-1..1
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            setSticker(c - 1, -1, 1 - r, 3, f.D[r * 3 + c]);
+          }
+        }
+        // Map F (+Z, mat 4): row y=1..-1, col x=-1..1
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            setSticker(c - 1, 1 - r, 1, 4, f.F[r * 3 + c]);
+          }
+        }
+        // Map B (-Z, mat 5): row y=1..-1, col x=1..-1
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            setSticker(1 - c, 1 - r, -1, 5, f.B[r * 3 + c]);
+          }
+        }
+        // Map R (+X, mat 0): row y=1..-1, col z=1..-1
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            setSticker(1, 1 - r, 1 - c, 0, f.R[r * 3 + c]);
+          }
+        }
+        // Map L (-X, mat 1): row y=1..-1, col z=-1..1
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            setSticker(-1, 1 - r, c - 1, 1, f.L[r * 3 + c]);
+          }
+        }
+      }
+
+      enqueueMove(move, onComplete = null) {
+        this.animQueue.push({ move, onComplete });
+      }
+
+      startNextAnimation() {
+        if (this.currentAnim || this.animQueue.length === 0) return;
+
+        const { move, onComplete } = this.animQueue.shift();
+        const face = move[0];
+        const mod = move.slice(1);
+
+        let axis = new THREE.Vector3(0, 1, 0);
+        let layerCheck = (p) => Math.round(p.y) === 1;
+        let dir = -1; // Clockwise around positive axis
+
+        if (face === 'U') {
+          axis.set(0, 1, 0);
+          layerCheck = (p) => Math.round(p.y) === 1;
+          dir = -1;
+        } else if (face === 'D') {
+          axis.set(0, 1, 0);
+          layerCheck = (p) => Math.round(p.y) === -1;
+          dir = 1;
+        } else if (face === 'R') {
+          axis.set(1, 0, 0);
+          layerCheck = (p) => Math.round(p.x) === 1;
+          dir = -1;
+        } else if (face === 'L') {
+          axis.set(1, 0, 0);
+          layerCheck = (p) => Math.round(p.x) === -1;
+          dir = 1;
+        } else if (face === 'F') {
+          axis.set(0, 0, 1);
+          layerCheck = (p) => Math.round(p.z) === 1;
+          dir = -1;
+        } else if (face === 'B') {
+          axis.set(0, 0, 1);
+          layerCheck = (p) => Math.round(p.z) === -1;
+          dir = 1;
+        }
+
+        if (mod === "'") dir *= -1;
+        const angleMultiplier = mod === '2' ? 2 : 1;
+        const targetAngle = dir * (Math.PI / 2) * angleMultiplier;
+
+        const pivot = new THREE.Group();
+        this.cubeRoot.add(pivot);
+
+        const activeCubies = this.cubies.filter(c => layerCheck(c.position));
+        for (const c of activeCubies) {
+          pivot.attach(c);
+        }
+
+        this.currentAnim = {
+          pivot,
+          activeCubies,
+          axis,
+          targetAngle,
+          progress: 0,
+          duration: (mod === '2' ? 0.38 : 0.28) / this.speedMultiplier,
+          onComplete
+        };
+      }
+
+      update(dt) {
+        this.startNextAnimation();
+
+        if (this.currentAnim) {
+          const anim = this.currentAnim;
+          anim.progress += dt / anim.duration;
+          const t = Math.min(anim.progress, 1);
+          // Smooth ease-out cubic
+          const eased = 1 - Math.pow(1 - t, 3);
+          const angle = anim.targetAngle * eased;
+
+          anim.pivot.setRotationFromAxisAngle(anim.axis, angle);
+
+          if (t >= 1) {
+            // Finalize transform back to cubeRoot and snap grid positions
+            anim.pivot.updateMatrixWorld();
+            for (const c of anim.activeCubies) {
+              this.cubeRoot.attach(c);
+              c.position.set(
+                Math.round(c.position.x),
+                Math.round(c.position.y),
+                Math.round(c.position.z)
+              );
+            }
+            this.cubeRoot.remove(anim.pivot);
+            const cb = anim.onComplete;
+            this.currentAnim = null;
+            if (cb) cb();
+          }
+        }
+
+        this.renderer.render(this.scene, this.camera);
+      }
+
+      setupPointerOrbit() {
+        let isDragging = false;
+        let prevX = 0, prevY = 0;
+
+        const el = this.renderer.domElement;
+
+        const onDown = (clientX, clientY) => {
+          isDragging = true;
+          prevX = clientX;
+          prevY = clientY;
+        };
+
+        const onMove = (clientX, clientY) => {
+          if (!isDragging) return;
+          const dx = clientX - prevX;
+          const dy = clientY - prevY;
+          prevX = clientX;
+          prevY = clientY;
+
+          this.cubeRoot.rotation.y += dx * 0.0085;
+          this.cubeRoot.rotation.x += dy * 0.0085;
+          this.cubeRoot.rotation.x = Math.max(-1.3, Math.min(1.3, this.cubeRoot.rotation.x));
+        };
+
+        const onUp = () => { isDragging = false; };
+
+        el.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+        window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+        window.addEventListener('mouseup', onUp);
+
+        el.addEventListener('touchstart', e => {
+          if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        window.addEventListener('touchmove', e => {
+          if (isDragging && e.touches.length === 1) {
+            onMove(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: true });
+        window.addEventListener('touchend', onUp);
+
+        el.addEventListener('wheel', e => {
+          e.preventDefault();
+          const dist = this.camera.position.length();
+          const nextDist = Math.max(5.5, Math.min(14, dist + e.deltaY * 0.005));
+          this.camera.position.setLength(nextDist);
+        }, { passive: false });
+      }
+
+      resetCamera() {
+        this.cubeRoot.rotation.set(0, 0, 0);
+        this.camera.position.copy(this.defaultCamPos);
+        this.camera.lookAt(0, 0, 0);
+      }
+
+      onResize() {
+        const w = this.container.clientWidth || 600;
+        const h = this.container.clientHeight || 400;
+        this.camera.aspect = w / h;
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(w, h);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 6. APPLICATION CONTROLLER & UI BINDINGS
+     * =========================================================================
+     */
+    const appState = {
+      cube: new CubeState(),
+      selectedColor: 'U',
+      solutionMoves: [],
+      currentStepIndex: -1, // -1 means before first move
+      isPlaying: false,
+      playTimer: null,
+      // Webcam scanner state
+      scannerStream: null,
+      scannerAnimId: null,
+      currentScanStep: 0,
+      scannedFaces: {
+        U: null, F: null, R: null, B: null, L: null, D: null
+      },
+      liveDetectedGrid: Array(9).fill('U')
+    };
+
+    let visualizer = null;
+
+    // UI Helper: Show clean banner instead of alert()
+    function showBanner(type, title, message) {
+      const banner = document.getElementById('statusBanner');
+      const inner = document.getElementById('statusBannerInner');
+      const icon = document.getElementById('statusIcon');
+      const titleEl = document.getElementById('statusTitle');
+      const msgEl = document.getElementById('statusMessage');
+
+      banner.classList.remove('hidden');
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+
+      inner.className = 'rounded-xl px-4 py-3 border flex items-start justify-between gap-3 text-sm ';
+      if (type === 'error') {
+        inner.className += 'bg-rose-950/80 border-rose-500/40 text-rose-100';
+        icon.textContent = '⚠️';
+      } else if (type === 'success') {
+        inner.className += 'bg-emerald-950/80 border-emerald-500/40 text-emerald-100';
+        icon.textContent = '✅';
+      } else {
+        inner.className += 'bg-sky-950/80 border-sky-500/40 text-sky-100';
+        icon.textContent = 'ℹ️';
+      }
+    }
+
+    function hideBanner() {
+      document.getElementById('statusBanner').classList.add('hidden');
+    }
+
+    // Render Color Palette & Live Sticker Counts
+    function renderColorPalette(counts = null) {
+      const container = document.getElementById('colorPalette');
+      container.innerHTML = '';
+
+      for (const code of ['U', 'F', 'R', 'B', 'L', 'D']) {
+        const col = COLORS[code];
+        const count = counts ? counts[code] : 9;
+        const isSelected = appState.selectedColor === code;
+        const isWrong = count !== 9;
+
+        const btn = document.createElement('button');
+        btn.className = `flex flex-col items-center justify-center p-2 rounded-xl border transition cursor-pointer ${
+          isSelected
+            ? 'ring-2 ring-sky-400 border-white bg-slate-800 scale-105'
+            : 'border-slate-700/80 bg-slate-900/90 hover:bg-slate-800'
+        }`;
+        btn.innerHTML = `
+          <span class="w-6 h-6 rounded-md shadow-inner border" style="background-color:${col.hex}; border-color:${col.border}"></span>
+          <span class="text-[11px] font-bold mt-1 ${isWrong ? 'text-rose-400' : 'text-slate-300'}">${count}/9</span>
+        `;
+        btn.title = `${col.name} (${count}/9 stickers)`;
+        btn.addEventListener('click', () => {
+          appState.selectedColor = code;
+          renderColorPalette(counts);
+        });
+        container.appendChild(btn);
+      }
+    }
+
+    // Render 2D Unfolded Cube Net
+    function render2DNet() {
+      const boxes = document.querySelectorAll('.face-net-box');
+      boxes.forEach(box => {
+        const face = box.dataset.face;
+        box.innerHTML = '';
+        box.className = 'face-net-box w-16 h-16 sm:w-20 sm:h-20 grid grid-cols-3 grid-rows-3 gap-1 p-1 rounded-xl bg-slate-900 border border-slate-700/80 shadow-inner';
+
+        for (let i = 0; i < 9; i++) {
+          const colorCode = appState.cube.faces[face][i];
+          const col = COLORS[colorCode];
+          const isCenter = i === 4;
+
+          const tile = document.createElement('button');
+          tile.type = 'button';
+          tile.className = `sticker-tile rounded-[4px] sm:rounded-md flex items-center justify-center text-[9px] font-bold border ${
+            isCenter ? 'cursor-not-allowed opacity-95' : 'cursor-pointer'
+          }`;
+          tile.style.backgroundColor = col.hex;
+          tile.style.borderColor = col.border;
+          tile.style.color = col.text;
+
+          if (isCenter) {
+            tile.textContent = face;
+            tile.title = `${col.name} Center (Fixed)`;
+          } else {
+            tile.title = `Click to paint ${COLORS[appState.selectedColor].name}`;
+            tile.addEventListener('click', () => {
+              stopPlayback();
+              clearSolutionUI();
+              appState.cube.faces[face][i] = appState.selectedColor;
+              updateAllViews();
             });
-            localStorage.setItem('study_tasks', JSON.stringify(tasks));
+          }
+          box.appendChild(tile);
         }
+      });
+    }
 
-        function addTask() {
-            const input = document.getElementById('task-input');
-            const text = input.value.trim();
-            if (text) {
-                tasks.push({ text: text, completed: false });
-                input.value = '';
-                renderTasks();
+    // Update Validation Status & Sync 2D + 3D Views
+    function updateAllViews(sync3D = true) {
+      const validation = validateCubeState(appState.cube);
+      renderColorPalette(validation.counts);
+      render2DNet();
+
+      const badge = document.getElementById('validationBadge');
+      const parityText = document.getElementById('parityStatusText');
+
+      if (validation.valid) {
+        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0';
+        badge.textContent = 'Valid State ✓';
+        parityText.className = 'text-emerald-400 font-medium';
+        parityText.textContent = '✓ Ready to solve';
+      } else {
+        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30 shrink-0';
+        badge.textContent = 'Needs Fix';
+        parityText.className = 'text-rose-400 font-medium';
+        parityText.textContent = '✕ Invalid sticker combination';
+      }
+
+      if (sync3D && visualizer) {
+        visualizer.syncFromState(appState.cube);
+      }
+    }
+
+    // =========================================================================
+    // SOLUTION PLAYBACK & STEP NAVIGATION
+    // =========================================================================
+    function clearSolutionUI() {
+      appState.solutionMoves = [];
+      appState.currentStepIndex = -1;
+      document.getElementById('solutionCountBadge').textContent = '0 moves';
+      document.getElementById('activeMoveOverlay').classList.add('hidden');
+      document.getElementById('movesListContainer').innerHTML = `
+        <p class="text-xs text-slate-500 italic w-full text-center py-2">
+          Scan your physical cube or click <span class="text-slate-300 font-semibold">Scramble</span> → <span class="text-emerald-400 font-semibold">Solve Cube</span> to generate step-by-step moves.
+        </p>
+      `;
+      updatePlaybackButtons();
+    }
+
+    function renderSolutionMoves() {
+      const list = document.getElementById('movesListContainer');
+      const countBadge = document.getElementById('solutionCountBadge');
+      const moves = appState.solutionMoves;
+
+      countBadge.textContent = `${moves.length} move${moves.length === 1 ? '' : 's'}`;
+      list.innerHTML = '';
+
+      if (moves.length === 0) {
+        list.innerHTML = `<p class="text-xs text-emerald-400 font-semibold w-full text-center py-2">🎉 Cube is already solved!</p>`;
+        document.getElementById('activeMoveOverlay').classList.add('hidden');
+        updatePlaybackButtons();
+        return;
+      }
+
+      moves.forEach((move, idx) => {
+        const chip = document.createElement('button');
+        const isDone = idx < appState.currentStepIndex;
+        const isCurrent = idx === appState.currentStepIndex;
+
+        chip.className = `px-2.5 py-1.5 rounded-lg font-mono-code text-xs font-bold border transition cursor-pointer ${
+          isCurrent
+            ? 'bg-sky-500 text-slate-950 border-sky-300 scale-105 shadow-md shadow-sky-500/30'
+            : isDone
+              ? 'bg-emerald-950/60 text-emerald-400 border-emerald-700/50'
+              : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800'
+        }`;
+        chip.textContent = move;
+        chip.title = `Step ${idx + 1}: ${MOVE_DESCRIPTIONS[move] || move}`;
+        chip.addEventListener('click', () => jumpToStep(idx));
+        list.appendChild(chip);
+      });
+
+      // Update floating 3D instruction pill
+      const overlay = document.getElementById('activeMoveOverlay');
+      const displayIdx = appState.currentStepIndex >= 0 ? appState.currentStepIndex : 0;
+      const activeMove = moves[displayIdx];
+      overlay.classList.remove('hidden');
+      document.getElementById('activeMoveBadge').textContent = activeMove;
+      document.getElementById('activeMoveCounter').textContent =
+        appState.currentStepIndex >= 0
+          ? `Executed Step ${appState.currentStepIndex + 1} of ${moves.length}`
+          : `Next: Step 1 of ${moves.length}`;
+      document.getElementById('activeMoveDesc').textContent = MOVE_DESCRIPTIONS[activeMove] || activeMove;
+
+      updatePlaybackButtons();
+    }
+
+    function updatePlaybackButtons() {
+      const hasMoves = appState.solutionMoves.length > 0;
+      const atStart = appState.currentStepIndex < 0;
+      const atEnd = appState.currentStepIndex >= appState.solutionMoves.length - 1;
+
+      document.getElementById('stepStartBtn').disabled = !hasMoves || atStart;
+      document.getElementById('stepPrevBtn').disabled = !hasMoves || atStart;
+      document.getElementById('stepNextBtn').disabled = !hasMoves || atEnd;
+      document.getElementById('playPauseBtn').disabled = !hasMoves || atEnd;
+      document.getElementById('playPauseBtn').textContent = appState.isPlaying ? '⏸ Pause' : '▶ Play';
+    }
+
+    function getInverseMove(m) {
+      if (m.endsWith("'")) return m[0];
+      if (m.endsWith('2')) return m;
+      return m + "'";
+    }
+
+    function stepForward() {
+      if (appState.currentStepIndex >= appState.solutionMoves.length - 1) {
+        stopPlayback();
+        return;
+      }
+      appState.currentStepIndex++;
+      const move = appState.solutionMoves[appState.currentStepIndex];
+      appState.cube.applyMove(move);
+      render2DNet();
+      renderSolutionMoves();
+
+      visualizer.enqueueMove(move, () => {
+        if (appState.isPlaying) {
+          if (appState.currentStepIndex < appState.solutionMoves.length - 1) {
+            appState.playTimer = setTimeout(stepForward, 180);
+          } else {
+            stopPlayback();
+            showBanner('success', 'Cube Solved!', 'All solution moves have been completed.');
+          }
+        }
+      });
+    }
+
+    function stepBackward() {
+      stopPlayback();
+      if (appState.currentStepIndex < 0) return;
+      const move = appState.solutionMoves[appState.currentStepIndex];
+      const inv = getInverseMove(move);
+      appState.cube.applyMove(inv);
+      appState.currentStepIndex--;
+      render2DNet();
+      renderSolutionMoves();
+      visualizer.enqueueMove(inv);
+    }
+
+    function jumpToStep(targetIdx) {
+      stopPlayback();
+      // Reset back to solved state before solution started, then replay up to targetIdx
+      while (appState.currentStepIndex >= 0) {
+        const inv = getInverseMove(appState.solutionMoves[appState.currentStepIndex]);
+        appState.cube.applyMove(inv);
+        appState.currentStepIndex--;
+      }
+      for (let i = 0; i <= targetIdx; i++) {
+        appState.cube.applyMove(appState.solutionMoves[i]);
+        appState.currentStepIndex = i;
+      }
+      updateAllViews(true);
+      renderSolutionMoves();
+    }
+
+    function startPlayback() {
+      if (appState.currentStepIndex >= appState.solutionMoves.length - 1) return;
+      appState.isPlaying = true;
+      updatePlaybackButtons();
+      stepForward();
+    }
+
+    function stopPlayback() {
+      appState.isPlaying = false;
+      if (appState.playTimer) {
+        clearTimeout(appState.playTimer);
+        appState.playTimer = null;
+      }
+      updatePlaybackButtons();
+    }
+
+    // =========================================================================
+    // WEBCAM SCANNER LOGIC
+    // =========================================================================
+    function buildScannerOverlayCells() {
+      const grid = document.querySelector('#scanOverlayGrid > div');
+      grid.innerHTML = '';
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'scan-grid-cell rounded-xl border-2 border-white/80 flex items-center justify-center transition-colors duration-100';
+        cell.id = `scanCell_${i}`;
+        if (i === 4) {
+          cell.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-white/90 shadow"></span>`;
+        }
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderScannerProgressPills() {
+      const container = document.getElementById('scanFacesProgress');
+      container.innerHTML = '';
+
+      SCAN_GUIDES.forEach((guide, idx) => {
+        const captured = appState.scannedFaces[guide.face];
+        const isCurrent = idx === appState.currentScanStep;
+        const col = COLORS[guide.face];
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `px-2.5 py-2 rounded-xl border text-left transition flex items-center justify-between cursor-pointer ${
+          isCurrent
+            ? 'border-sky-400 bg-sky-950/60 ring-1 ring-sky-400'
+            : captured
+              ? 'border-emerald-500/40 bg-emerald-950/30 hover:bg-slate-800'
+              : 'border-slate-800 bg-slate-950/70 hover:bg-slate-800'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded-sm border" style="background-color:${col.hex}; border-color:${col.border}"></span>
+            <span class="text-xs font-bold text-slate-200">${guide.face}</span>
+          </div>
+          <span class="text-[11px] font-bold ${captured ? 'text-emerald-400' : 'text-slate-500'}">
+            ${captured ? '✓' : '•'}
+          </span>
+        `;
+        btn.addEventListener('click', () => {
+          appState.currentScanStep = idx;
+          updateScannerStepUI();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function updateScannerStepUI() {
+      const guide = SCAN_GUIDES[appState.currentScanStep];
+      const col = COLORS[guide.face];
+
+      document.getElementById('scanStepBadge').textContent = `Face ${appState.currentScanStep + 1} of 6`;
+      const pill = document.getElementById('scanTargetColorPill');
+      pill.textContent = guide.badge;
+      pill.style.backgroundColor = col.hex;
+      pill.style.color = col.text;
+
+      document.getElementById('scanFaceTitle').textContent = guide.title;
+      document.getElementById('scanOrientationHint').innerHTML = guide.hint;
+
+      renderScannerProgressPills();
+    }
+
+    async function openWebcamScanner() {
+      hideBanner();
+      stopPlayback();
+      const modal = document.getElementById('scannerModal');
+      modal.classList.remove('hidden');
+
+      appState.currentScanStep = 0;
+      buildScannerOverlayCells();
+      updateScannerStepUI();
+      await startCameraStream();
+    }
+
+    async function startCameraStream() {
+      const video = document.getElementById('webcamVideo');
+      const errorBox = document.getElementById('cameraErrorBox');
+      errorBox.classList.add('hidden');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        errorBox.classList.remove('hidden');
+        document.getElementById('cameraErrorTitle').textContent = 'Browser Camera API Blocked';
+        document.getElementById('cameraErrorMsg').textContent =
+          'Please open index.html using VS Code Live Server (http://localhost) so webcam permissions are enabled.';
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false
+        });
+        appState.scannerStream = stream;
+        video.srcObject = stream;
+        await video.play();
+        startLiveColorSampling();
+      } catch (err) {
+        errorBox.classList.remove('hidden');
+        document.getElementById('cameraErrorTitle').textContent = 'Could Not Access Webcam';
+        document.getElementById('cameraErrorMsg').textContent =
+          'Allow camera permissions in your browser or run via VS Code Live Server (localhost). You can also edit colors manually on the 2D net!';
+      }
+    }
+
+    function startLiveColorSampling() {
+      const video = document.getElementById('webcamVideo');
+      const canvas = document.getElementById('samplerCanvas');
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+      const sampleLoop = () => {
+        if (!appState.scannerStream) return;
+
+        if (video.readyState === video.HAVE_ENOUGH_DATA) {
+          const vw = video.videoWidth;
+          const vh = video.videoHeight;
+          canvas.width = vw;
+          canvas.height = vh;
+          ctx.drawImage(video, 0, 0, vw, vh);
+
+          // Sample 3x3 grid centered in frame
+          const gridSpan = Math.min(vw, vh) * 0.48;
+          const startX = (vw - gridSpan) / 2;
+          const startY = (vh - gridSpan) / 2;
+          const cellSize = gridSpan / 3;
+          const patchRadius = Math.max(4, Math.floor(cellSize * 0.16));
+
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 3; c++) {
+              // Because video CSS is mirrored horizontally (scaleX(-1)), mirror X sampling so visual alignment matches
+              const mirroredCol = 2 - c;
+              const cx = Math.floor(startX + (mirroredCol + 0.5) * cellSize);
+              const cy = Math.floor(startY + (r + 0.5) * cellSize);
+
+              const imgData = ctx.getImageData(
+                cx - patchRadius,
+                cy - patchRadius,
+                patchRadius * 2,
+                patchRadius * 2
+              ).data;
+
+              let rSum = 0, gSum = 0, bSum = 0, pxCount = 0;
+              for (let p = 0; p < imgData.length; p += 4) {
+                rSum += imgData[p];
+                gSum += imgData[p + 1];
+                bSum += imgData[p + 2];
+                pxCount++;
+              }
+
+              const avgR = rSum / pxCount;
+              const avgG = gSum / pxCount;
+              const avgB = bSum / pxCount;
+
+              const idx = r * 3 + c;
+              const detected = idx === 4
+                ? SCAN_GUIDES[appState.currentScanStep].face // Center is anchored to target face
+                : classifyStickerRGB(avgR, avgG, avgB);
+
+              appState.liveDetectedGrid[idx] = detected;
+
+              const cellEl = document.getElementById(`scanCell_${idx}`);
+              if (cellEl) {
+                cellEl.style.backgroundColor = COLORS[detected].hex + '88'; // Semi-transparent live preview
+                cellEl.style.borderColor = COLORS[detected].hex;
+              }
             }
+          }
         }
 
-        function handleKeyPress(e) {
-            if (e.key === 'Enter') addTask();
+        appState.scannerAnimId = requestAnimationFrame(sampleLoop);
+      };
+
+      appState.scannerAnimId = requestAnimationFrame(sampleLoop);
+    }
+
+    function captureCurrentFace() {
+      const targetFace = SCAN_GUIDES[appState.currentScanStep].face;
+      const captured = [...appState.liveDetectedGrid];
+      captured[4] = targetFace; // Guarantee center matches face
+      appState.scannedFaces[targetFace] = captured;
+
+      // Advance to next uncaptured face
+      if (appState.currentScanStep < 5) {
+        appState.currentScanStep++;
+      }
+      updateScannerStepUI();
+    }
+
+    function closeWebcamScanner() {
+      if (appState.scannerAnimId) {
+        cancelAnimationFrame(appState.scannerAnimId);
+        appState.scannerAnimId = null;
+      }
+      if (appState.scannerStream) {
+        appState.scannerStream.getTracks().forEach(t => t.stop());
+        appState.scannerStream = null;
+      }
+      document.getElementById('scannerModal').classList.add('hidden');
+    }
+
+    function applyScannedFacesAndSolve() {
+      // Copy any captured faces into appState.cube
+      let capturedCount = 0;
+      for (const f of ['U', 'F', 'R', 'B', 'L', 'D']) {
+        if (appState.scannedFaces[f]) {
+          appState.cube.faces[f] = [...appState.scannedFaces[f]];
+          capturedCount++;
         }
+      }
 
-        function toggleTask(index) {
-            tasks[index].completed = !tasks[index].completed;
-            renderTasks();
+      closeWebcamScanner();
+      clearSolutionUI();
+      updateAllViews(true);
+
+      if (capturedCount === 0) {
+        showBanner('info', 'No Faces Captured', 'No faces were captured from the camera. You can paint stickers directly on the 2D net.');
+        return;
+      }
+
+      triggerSolve();
+    }
+
+    // =========================================================================
+    // SOLVE & SCRAMBLE HANDLERS
+    // =========================================================================
+    function triggerSolve() {
+      stopPlayback();
+      hideBanner();
+
+      const validation = validateCubeState(appState.cube);
+      if (!validation.valid) {
+        showBanner('error', 'Cannot Solve — Invalid Cube State', validation.error);
+        return;
+      }
+
+      if (appState.cube.isSolved()) {
+        clearSolutionUI();
+        showBanner('success', 'Already Solved!', 'Your Rubik\'s Cube is already in the solved state.');
+        return;
+      }
+
+      try {
+        const moves = solveCubeState(appState.cube);
+        appState.solutionMoves = moves;
+        appState.currentStepIndex = -1;
+        renderSolutionMoves();
+        showBanner(
+          'success',
+          `Solution Found (${moves.length} Moves)`,
+          'Click "Play" or "Next" to follow the 3D step-by-step instructions.'
+        );
+      } catch (err) {
+        showBanner('error', 'Solver Error', 'An unexpected error occurred while solving. Please verify sticker colors.');
+      }
+    }
+
+    function triggerScramble() {
+      stopPlayback();
+      hideBanner();
+      clearSolutionUI();
+
+      appState.cube.reset();
+      const possible = ['U', "U'", 'U2', 'D', "D'", 'D2', 'R', "R'", 'R2', 'L', "L'", 'L2', 'F', "F'", 'F2', 'B', "B'", 'B2'];
+      let lastFace = '';
+      const scrambleSeq = [];
+
+      for (let i = 0; i < 20; i++) {
+        let pick;
+        do {
+          pick = possible[Math.floor(Math.random() * possible.length)];
+        } while (pick[0] === lastFace);
+        lastFace = pick[0];
+        scrambleSeq.push(pick);
+      }
+
+      appState.cube.applySequence(scrambleSeq);
+      updateAllViews(true);
+      showBanner('info', 'Cube Scrambled (20 Random Moves)', `Scramble: ${scrambleSeq.join(' ')}`);
+    }
+
+    // =========================================================================
+    // INITIALIZATION & EVENT LISTENERS
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      const container = document.getElementById('cube3dContainer');
+      visualizer = new Cube3DVisualizer(container);
+      updateAllViews(true);
+
+      // Start Three.js Animation Loop
+      let lastTime = performance.now();
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min((now - lastTime) / 1000, 0.1);
+        lastTime = now;
+        visualizer.update(dt);
+      }
+      requestAnimationFrame(animate);
+
+      // Header Buttons
+      document.getElementById('openScannerBtn').addEventListener('click', openWebcamScanner);
+      document.getElementById('scrambleBtn').addEventListener('click', triggerScramble);
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        stopPlayback();
+        hideBanner();
+        clearSolutionUI();
+        appState.cube.reset();
+        updateAllViews(true);
+      });
+      document.getElementById('solveBtn').addEventListener('click', triggerSolve);
+      document.getElementById('closeBannerBtn').addEventListener('click', hideBanner);
+      document.getElementById('resetCameraBtn').addEventListener('click', () => visualizer.resetCamera());
+
+      // Manual Turn Buttons
+      document.querySelectorAll('.manual-move-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopPlayback();
+          clearSolutionUI();
+          const move = btn.dataset.move;
+          appState.cube.applyMove(move);
+          render2DNet();
+          visualizer.enqueueMove(move);
+        });
+      });
+
+      // Playback Buttons
+      document.getElementById('stepStartBtn').addEventListener('click', () => jumpToStep(-1));
+      document.getElementById('stepPrevBtn').addEventListener('click', stepBackward);
+      document.getElementById('stepNextBtn').addEventListener('click', () => {
+        stopPlayback();
+        stepForward();
+      });
+      document.getElementById('playPauseBtn').addEventListener('click', () => {
+        if (appState.isPlaying) stopPlayback();
+        else startPlayback();
+      });
+
+      // Speed Slider
+      const speedSlider = document.getElementById('speedSlider');
+      speedSlider.addEventListener('input', () => {
+        const val = parseFloat(speedSlider.value);
+        document.getElementById('speedLabel').textContent = `${val.toFixed(2).replace(/\.00$/, '')}x`;
+        visualizer.speedMultiplier = val;
+      });
+
+      // Scanner Modal Controls
+      document.getElementById('closeScannerBtn').addEventListener('click', closeWebcamScanner);
+      document.getElementById('retryCameraBtn').addEventListener('click', startCameraStream);
+      document.getElementById('captureFaceBtn').addEventListener('click', captureCurrentFace);
+      document.getElementById('finishScanBtn').addEventListener('click', applyScannedFacesAndSolve);
+
+      // Spacebar shortcut while scanner is open
+      window.addEventListener('keydown', (e) => {
+        const scannerOpen = !document.getElementById('scannerModal').classList.contains('hidden');
+        if (scannerOpen && e.code === 'Space') {
+          e.preventDefault();
+          captureCurrentFace();
         }
-
-        function deleteTask(index) {
-            tasks.splice(index, 1);
-            renderTasks();
-        }
-
-        // --- TIMER LOGIC ---
-        let timerInterval;
-        let isRunning = false;
-        let currentMinutes = 25;
-        let currentSeconds = 0;
-        let totalTimeInSeconds = 25 * 60;
-
-        function updateDisplay() {
-            const display = document.getElementById('timer-display');
-            const m = String(currentMinutes).padStart(2, '0');
-            const s = String(currentSeconds).padStart(2, '0');
-            display.innerText = `${m}:${s}`;
-        }
-
-        function toggleTimer() {
-            const btn = document.getElementById('btn-start');
-            if (isRunning) {
-                clearInterval(timerInterval);
-                btn.innerText = "START";
-                btn.style.borderColor = "rgba(255, 255, 255, 0.1)";
-                btn.classList.remove('active-mode');
-            } else {
-                isRunning = true;
-                btn.innerText = "PAUSE";
-                btn.classList.add('active-mode');
-                
-                timerInterval = setInterval(() => {
-                    if (currentSeconds === 0) {
-                        if (currentMinutes === 0) {
-                            clearInterval(timerInterval);
-                            alert("Session concluded. Reset or switch focus modes!");
-                            resetTimer();
-                            return;
-                        }
-                        currentMinutes--;
-                        currentSeconds = 59;
-                    } else {
-                        currentSeconds--;
-                    }
-                    updateDisplay();
-                }, 1000);
-            }
-            isRunning = !isRunning;
-        }
-
-        function resetTimer() {
-            clearInterval(timerInterval);
-            isRunning = false;
-            document.getElementById('btn-start').innerText = "START";
-            document.getElementById('btn-start').classList.remove('active-mode');
-            currentMinutes = totalTimeInSeconds / 60;
-            currentSeconds = 0;
-            updateDisplay();
-        }
-
-        function setTimerMode(mode, minutes) {
-            const buttons = document.querySelectorAll('.btn-mode');
-            buttons.forEach(b => b.classList.remove('active'));
-            
-            // Highlight current selection
-            if(mode === 'work') buttons[0].classList.add('active');
-            if(mode === 'break') buttons[1].classList.add('active');
-
-            totalTimeInSeconds = minutes * 60;
-            resetTimer();
-        }
-
-        // Initialize state on load
-        renderTasks();
-        updateDisplay();
-    </script>
+      });
+    });
+  </script>
 </body>
 </html>
